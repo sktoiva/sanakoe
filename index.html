@@ -542,11 +542,21 @@ function prioritised(){
   const fresh=patternSorted(due.filter(i=>!S.items[i.id]||S.items[i.id].box===0));
   return {b1:box(1),b3:box(3),fresh,b2:box(2),b4:box(4)};
 }
+/* New words introduced today (first seen today). Older saves have no first-seen day: a word practised today
+   with exactly one answer ever was new today. */
+function newToday(d){return ITEMS.filter(i=>{const s=S.items[i.id]; if(!s) return false;
+  return s.fs!=null ? s.fs===d : (s.ld===d && (s.right||0)+(s.wrong||0)===1)}).length}
+/* The day's size is fixed the first time the plan is made that day, so the count only goes down as he works */
+function dayBudget(d){
+  if(!S.dayBudget||S.dayBudget.d!==d){ S.dayBudget={d,cards:Math.round(dayMinutes(d)*60/secsPerCard())}; save(); }
+  return S.dayBudget.cards;
+}
 function todayPlan(){
   const d=curDay(); if(d>8) return [];
   const p=prioritised(), doneToday=S.daysDone[d]||0;
-  const budget=Math.max(0,Math.round(dayMinutes(d)*60/secsPerCard())-doneToday);
-  const floorFresh=p.fresh.slice(0,NEW_FLOOR), restFresh=p.fresh.slice(NEW_FLOOR);
+  const budget=Math.max(0,dayBudget(d)-doneToday);
+  const floorLeft=Math.max(0,NEW_FLOOR-newToday(d));        // the minimum counts words already introduced today
+  const floorFresh=p.fresh.slice(0,floorLeft), restFresh=p.fresh.slice(floorLeft);
   const must=[...p.b1,...p.b3,...floorFresh];                     // missed yesterday, nearly learned, new words
   const opt=[...p.b2,...p.b4,...restFresh];
   const plan=must.slice(0,Math.max(budget,floorFresh.length?must.length:0));
@@ -968,6 +978,7 @@ function grade(c,res,near){
   if(c.fill){ if(res==="wrong"){const s=st(c.id); s.wrong++; s.box=1; s.due=curDay()+1; s.nr=!!near} return }
   if(c.re||sess.free){ if(res==="wrong") {const s=st(c.id); s.wrong++} return }
   const s=st(c.id), d=curDay();
+  if(!s.box&&s.fs==null) s.fs=d;
   if(res==="first"){ s.right++; s.box = s.box>=3?4:3; s.due=d+(s.box===3?2:3); sess.first++; s.nr=false; }  // right on two different days → learned
   else if(res==="alt"){ s.right++; s.box=Math.max(1,s.box); s.due=d+1 }
   else if(res==="later"){ s.box=Math.max(1,Math.min(s.box,2)); s.due=d+1; s.nr=true }
@@ -1034,8 +1045,8 @@ function paperCard(){
     const also=e.id?[...alts,...(isVerb(it)?["the to-form"]:[])]:[];
     document.getElementById("rev").innerHTML=`<div class="fb ok"><div class="model">${esc(it.en)}</div>${also.length?`<div class="small">Also accepted: ${esc(also.join(", "))}</div>`:""}${bi(tipFor(it.en))}</div>`;
     document.getElementById("pbtns").innerHTML=`<button class="btn good" id="y">✓ Correct</button><button class="btn bad" id="n">✗ Wrong</button>`;
-    document.getElementById("y").onclick=()=>{P.ok++; if(e.id){const s=st(e.id); s.right++; if(s.box===0){s.box=3;s.due=curDay()+2;s.ld=curDay()}} S.km+=5; P.i++; paperCard()};
-    document.getElementById("n").onclick=()=>{P.miss.push(it); if(e.id){const s=st(e.id); s.wrong++; s.box=1; s.due=curDay()+1; s.ld=curDay()} S.km+=2; P.i++; paperCard()};
+    document.getElementById("y").onclick=()=>{P.ok++; if(e.id){const s=st(e.id); s.right++; if(s.box===0){s.box=3;s.due=curDay()+2;s.ld=curDay();s.fs=curDay()}} S.km+=5; P.i++; paperCard()};
+    document.getElementById("n").onclick=()=>{P.miss.push(it); if(e.id){const s=st(e.id); if(!s.box&&s.fs==null) s.fs=curDay(); s.wrong++; s.box=1; s.due=curDay()+1; s.ld=curDay()} S.km+=2; P.i++; paperCard()};
   };
 }
 
