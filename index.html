@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Road to the word test</title>
+<title>English words</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
@@ -59,6 +59,9 @@ header.route .inner{max-width:640px;margin:0 auto}
 .learned{margin-top:10px}
 .lrow{display:flex;justify-content:space-between;font-size:15px;color:#c9d4df}
 .lrow span:last-child{font-family:var(--display);font-size:20px;font-weight:600;color:#fff}
+.lrow.sub{font-size:14px;margin-top:6px}
+.lrow.sub span:last-child{font-size:16px}
+.lbar.thin{height:7px}
 .lbar{height:12px;border-radius:6px;background:#3d5068;display:flex;overflow:hidden;margin-top:4px}
 .lbar span{transition:width .6s}
 .s-learned{background:#27a55a} .s-once{background:repeating-linear-gradient(135deg,#c9f2d6 0 4px,#8fd9a8 4px 8px)} .s-almost{background:#f2c230} .s-notyet{background:#e8875f}
@@ -146,14 +149,14 @@ body.session .wrap{padding-top:12px}
 <body>
 <header class="route">
   <div class="inner">
-    <h1>Road to the word test</h1>
-    <p id="dayline">Day 1 of 8</p>
-    <div class="road"><div class="stops" id="stops"></div>
-      <div class="car" id="car" aria-hidden="true"><svg viewBox="0 0 40 24"><path d="M4 15 L7 8 Q8 6 11 6 L25 6 Q28 6 30 8 L34 13 L37 14 Q39 15 39 17 L39 19 L1 19 L1 17 Q1 15 4 15 Z" fill="#f2c230" stroke="#2a2200" stroke-width="1.2"/><path d="M11 8.5 L17 8.5 L17 13 L8.5 13 Z M19 8.5 L25 8.5 L30 13 L19 13 Z" fill="#9fd1ff" stroke="#2a2200" stroke-width="1"/><circle cx="10" cy="19.5" r="3.6" fill="#2a2200"/><circle cx="30" cy="19.5" r="3.6" fill="#2a2200"/><circle cx="10" cy="19.5" r="1.4" fill="#ddd"/><circle cx="30" cy="19.5" r="1.4" fill="#ddd"/></svg></div>
-    </div>
+    <h1>English words</h1>
+    <p id="dayline"></p>
     <div class="learned">
-      <div class="lrow"><span>Your progress</span><span id="lcount"></span></div>
+      <div class="lrow"><span id="chname">This chapter</span><span id="lcount"></span></div>
       <div class="lbar" role="img" id="lbar"><span class="s-learned" id="lb-learned"></span><span class="s-once" id="lb-once"></span><span class="s-almost" id="lb-almost"></span><span class="s-notyet" id="lb-notyet"></span></div>
+      <div class="lrow sub"><span>Important words</span><span id="impcount"></span></div>
+      <div class="lrow sub" style="margin-top:10px"><span>All words</span><span id="allcount"></span></div>
+      <div class="lbar thin" role="img" id="abar"><span class="s-learned" id="ab-learned"></span><span class="s-once" id="ab-once"></span><span class="s-almost" id="ab-almost"></span><span class="s-notyet" id="ab-notyet"></span></div>
       <div class="llegend"><span><i class="k s-learned"></i>learned</span><span><i class="k s-once"></i>right once</span><span><i class="k s-almost"></i>almost</span><span><i class="k s-notyet"></i>not yet</span></div>
     </div>
     <p class="status" id="status" aria-live="polite"></p>
@@ -174,8 +177,14 @@ body.session .wrap{padding-top:12px}
 /* ---------------- DATA ---------------- */
 const SETS = {
  1:"Portal & beach", 2:"Device & road trip", 3:"Football", 4:"Adventure",
- 5:"be & have", 6:"Daily routines", 7:"Hobbies", 8:"Feeling ill"
+ 5:"be & have", 6:"Daily routines", 7:"Hobbies", 8:"Feeling ill",
+ 9:"At the market", 10:"Camping gear"
 };
+/* Chapters. To add a chapter: append its sets to the end of RAW (never insert or reorder – word ids are positions),
+   add the sets here, and mark important words with |* . A word that already exists is linked, not duplicated. */
+const CHAPTERS={1:{name:"Chapter 1",sets:[1,2,3,4,5,6,7,8]},2:{name:"Chapter 2",sets:[9,10]}};
+const CURRENT_CHAPTER=Math.max(...Object.keys(CHAPTERS).map(Number));
+const CH_OF_SET={}; for(const [c,o] of Object.entries(CHAPTERS)) o.sets.forEach(x=>CH_OF_SET[x]=+c);
 const RAW = `
 #1
 a portal|portaali
@@ -389,9 +398,69 @@ a tissue|nenäliina
 What's wrong?|Mikä hätänä?
 I'm ill. I have a headache.|Olen kipeä. Minulla on päänsärkyä.
 You need medicine.|Tarvitset lääkettä.
+#9
+mischievous|ilkikurinen
+lovely|ihana|*
+explore|tutkia
+local|paikallinen
+a market|tori|*
+there is so much|on niin paljon
+buy|ostaa
+before|ennen
+leave|lähteä
+these|nämä|*
+a thing|esine|*
+a slipper|tossu|*
+a mirror|peili|*
+cost|maksaa, olla hintana|*
+Sir|herra
+a rupee|rupia (rahayksikkö)
+expensive|kallis|*
+a few|muutama
+colourful|värikäs|*
+a spice|mauste
+smell|haista|*
+wonderful|ihana, ihmeellinen|*
+hold on|odottaa
+just|juuri
+bought|ostimme
+hey|hei
+unpack|tyhjentää laukku
+cheeky|röyhkeä
+quick|nopeasti, nopea|*
+soon|pian|*
+stuff|tavarat
+ring|soida
+what ... like|millainen|*
+nice|kiva
+a face|kasvot|*
+#10
+a towel|pyyhe|*
+a map|kartta|*
+an umbrella|sateenvarjo|*
+a backpack|reppu|*
+a fork|haarukka|*
+a knife|veitsi|*
+a plate|lautanen|*
+a spoon|lusikka|*
+a mug|muki|*
+scissors|sakset|*
+a flashlight|taskulamppu|*
+a sleeping bag|makuupussi|*
+a tent|teltta|*
+a first aid kit|ensiapupakkaus|*
+an axe|kirves|*
+sunglasses|aurinkolasit|*
 `;
-const ITEMS=[]; {let s=0; RAW.trim().split("\n").forEach(l=>{l=l.trim(); if(!l)return; if(l[0]==="#"){s=+l.slice(1);return}
-  const [en,fi]=l.split("|"); ITEMS.push({id:"i"+ITEMS.length,set:s,en:en.trim(),fi:fi.trim()});});}
+const ITEMS=[]; {let s=0; const byEn={};
+  RAW.trim().split("\n").forEach(l=>{l=l.trim(); if(!l)return; if(l[0]==="#"){s=+l.slice(1);return}
+    const [en,fi,mark]=l.split("|").map(x=>(x||"").trim()), ch=CH_OF_SET[s]||1, imp=mark==="*";
+    const same=byEn[en.toLowerCase()];
+    if(same&&same.ch!==ch){ same.chs.add(ch); same.linkSets.add(s); if(imp) same.impIn.add(ch); return }   // already learned word: link it to this chapter
+    const it={id:"i"+ITEMS.length,set:s,en,fi,ch,chs:new Set([ch]),linkSets:new Set(),impIn:new Set(imp?[ch]:[])};
+    ITEMS.push(it); byEn[en.toLowerCase()]=it; });}
+function inChapter(it,c){return it.chs.has(c)}
+function isImportant(it,c=CURRENT_CHAPTER){return it.impIn.has(c)}
 const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 
 /* Which sets open on which day (day 1..8) */
@@ -414,30 +483,55 @@ const SENTENCES=[
 ];
 
 /* Day plan: paper tasks */
-const PAPER={
- 1:["Look – say – cover – write – check","Take today's 5 hardest words (Progress → Tricky words). Write each one from memory on paper, check it and correct it in a different colour. Circle the tricky part.",
-    "Katso – sano – peitä – kirjoita – tarkista.","Ota päivän 5 vaikeinta sanaa (Edistyminen → Vaikeat sanat). Kirjoita jokainen muistista paperille, tarkista ja korjaa eri värillä. Ympyröi hankala kohta."],
- 2:["Write 5 sentences about someone's week","Write about a family member or a friend: My dad goes cycling on Sundays. He doesn't go skiing. Use hobby and routine words. A grown-up checks the -s and doesn't.",
-    "Kirjoita 5 lausetta jonkun viikosta.","Kirjoita perheenjäsenestä tai kaverista. Käytä harrastus- ja rutiinisanoja. Aikuinen tarkistaa -s:n ja doesn't-muodon."],
- 3:["be and have tables from memory","Without the book, write I am … they are, the negatives and the questions. Do the same for have. Check and correct in a different colour. Remember: he/she → is, has, doesn't, Does.",
-    "be- ja have-taulukot muistista.","Kirjoita ilman kirjaa myönteiset, kielteiset ja kysymykset. Sama have-verbille. Tarkista ja korjaa eri värillä. Hän → is, has, doesn't, Does."],
- 4:["Dictation with a grown-up","A grown-up opens Paper → Tricky words and reads in Finnish. You write in English on paper. Mistakes go into tomorrow's review.",
-    "Sanelu aikuisen kanssa.","Aikuinen lukee suomeksi (Paperi → Vaikeat sanat), sinä kirjoitat englanniksi paperille. Väärät menevät huomisen kertaukseen."],
- 5:["Brain dump: Feeling ill words","In 2 minutes, write every Feeling ill word you remember (a headache …). Check against the list and add the missing ones in another colour.",
-    "Aivotyhjennys: sairaussanat.","Kirjoita 2 minuutissa kaikki muistamasi sairaussanat. Tarkista listasta ja lisää puuttuvat toisella värillä."],
- 6:["Dictation with a grown-up","Paper → Tricky words. Write a or an before the word, like in the test.",
-    "Sanelu aikuisen kanssa.","Paperi → Vaikeat sanat. Kirjoita a tai an sanan eteen, kuten kokeessa."],
- 7:["Translate sentences","Paper → Sentences. A grown-up reads in Finnish, you write in English. Check capital letters and apostrophes (don't, doesn't).",
-    "Lauseiden käännös.","Paperi → Lauseet. Aikuinen lukee suomeksi, sinä kirjoitat englanniksi. Tarkista isot alkukirjaimet ja heittomerkit."],
- 8:["Mock test on paper","Paper → Mock test. 40 items from all sets, focused on the hard ones. Correct mistakes straight away, then practise them once more in the app (Practise → Free review).",
-    "Harjoituskoe paperilla.","Paperi → Harjoituskoe. 40 kohtaa kaikista sarjoista, painottuu vaikeisiin. Korjaa virheet heti ja harjoittele ne vielä sovelluksessa."]
-};
+const TASKS=[
+ ["Look – say – cover – write – check","Take the 5 trickiest words (Progress → Tricky words). Write each one from memory on paper, check it and correct it in a different colour. Circle the tricky part.",
+  "Katso – sano – peitä – kirjoita – tarkista.","Ota 5 vaikeinta sanaa (Edistyminen → Vaikeat sanat). Kirjoita jokainen muistista paperille, tarkista ja korjaa eri värillä. Ympyröi hankala kohta."],
+ ["Dictation with a grown-up","A grown-up opens Paper → Tricky words and reads in Finnish. You write in English on paper. Mistakes come back in the app tomorrow.",
+  "Sanelu aikuisen kanssa.","Aikuinen avaa Paperi → Vaikeat sanat ja lukee suomeksi. Sinä kirjoitat englanniksi paperille. Väärät tulevat sovelluksessa huomenna uudestaan."],
+ ["Write 5 sentences","Use this chapter's important words, for example: I bought a colourful mug at the market. Check the articles (a / an) and capital letters.",
+  "Kirjoita 5 lausetta.","Käytä tämän kappaleen tärkeitä sanoja. Tarkista artikkelit (a / an) ja isot alkukirjaimet."],
+ ["Brain dump","In 2 minutes, write every word from this chapter you remember. Check against the list and add the missing ones in another colour.",
+  "Aivotyhjennys.","Kirjoita 2 minuutissa kaikki muistamasi tämän kappaleen sanat. Tarkista listasta ja lisää puuttuvat toisella värillä."],
+ ["Chapter test on paper","Paper → Chapter test: 30 words, important ones first. Correct mistakes straight away.",
+  "Kappaletesti paperilla.","Paperi → Kappaletesti: 30 sanaa, tärkeimmät ensin. Korjaa virheet heti."]
+];
 
 /* Spelling tips: [key, hint EN, hint FI (shown before retry, never reveal letters), explanation EN, explanation FI (after the answer)] */
 const SILENT=["This word has a silent letter.","Sanassa on kirjain, joka ei äänny."];
 const DOUBLE=["One letter is doubled. Which one?","Yksi kirjain on tuplana. Mikä?"];
 const TWOV=["Two vowels sit together here. Which comes first?","Kohdassa on kahden vokaalin yhdistelmä. Kumpi tulee ensin?"];
 const TIPS=[
+ ["mischievous","The ending is the tricky part: there is no extra i before -ous.","Loppu on hankala: ennen -ous ei ole ylimääräistä i:tä.","mis-chie-vous: ie in the middle, then -vous.","mis-chie-vous: keskellä ie, sitten -vous."],
+ ["knife",SILENT[0],SILENT[1],"The k is silent: k-n-i-f-e.","k ei äänny: k-n-i-f-e."],
+ ["scissors","It starts with a silent letter, and one letter is doubled.","Alussa on äänetön kirjain ja yksi kirjain on tuplana.","sc + double s: sc-i-ss-ors.","sc + kaksi s:ää: sc-i-ss-ors."],
+ ["an axe","There's a silent letter at the end.","Lopussa on äänetön kirjain.","a-x-e: the e is silent.","a-x-e: e ei äänny."],
+ ["flashlight","The [ai] sound in the second part is spelt with three letters.","Toisen osan [ai]-äänne kirjoitetaan kolmella kirjaimella.","flash + light (igh = [ai]).","flash + light (igh = [ai])."],
+ ["umbrella",DOUBLE[0],DOUBLE[1],"Double l: um-bre-lla.","Kaksi l:ää: um-bre-lla."],
+ ["colourful","British English has one letter more than American English.","Brittienglannissa on yksi kirjain enemmän kuin amerikanenglannissa.","colour + ful (colorful is also OK).","colour + ful (colorful käy myös)."],
+ ["sunglasses","It's made of two words, and one letter is doubled.","Sana on kahdesta sanasta ja yksi kirjain on tuplana.","sun + glasses.","sun + glasses."],
+ ["mirror",DOUBLE[0],DOUBLE[1],"Double r: mi-rr-or.","Kaksi r:ää: mi-rr-or."],
+ ["slipper",DOUBLE[0],DOUBLE[1],"Double p: sli-pp-er.","Kaksi p:tä: sli-pp-er."],
+ ["backpack","Both parts end with the same letter pair.","Molemmat osat loppuvat samaan kirjainpariin.","back + pack (ck).","back + pack (ck)."],
+ ["sleeping bag","The long [ii] – how is it spelt here?","Pitkä [ii] – miten se kirjoitetaan tässä?","sl-ee-ping bag.","sl-ee-ping bag."],
+ ["first aid kit","Three words. The middle one has two vowels together.","Kolme sanaa. Keskimmäisessä on kaksi vokaalia peräkkäin.","first + aid + kit (ai).","first + aid + kit (ai)."],
+ ["spice","The [s] sound at the end is spelt with another letter.","Lopun [s]-äänne kirjoitetaan toisella kirjaimella.","c says [s]: spi-c-e.","c lausutaan [s]: spi-c-e."],
+ ["a face","The [s] sound is spelt with another letter.","[s]-äänne kirjoitetaan toisella kirjaimella.","c says [s]: fa-c-e.","c lausutaan [s]: fa-c-e."],
+ ["nice","The [s] sound is spelt with another letter.","[s]-äänne kirjoitetaan toisella kirjaimella.","c says [s]: ni-c-e.","c lausutaan [s]: ni-c-e."],
+ ["these","It starts with a sound Finnish doesn't have. There's a silent letter at the end.","Alussa äänne, jota suomessa ei ole. Lopussa äänetön kirjain.","th + e-s-e.","th + e-s-e."],
+ ["a thing","It starts with a sound Finnish doesn't have.","Alussa äänne, jota suomessa ei ole.","th-i-n-g.","th-i-n-g."],
+ ["bought","Four letters say just [o:] here.","Neljä kirjainta lausutaan tässä vain [oo].","ough: b-ough-t.","ough: b-ough-t."],
+ ["buy","There's a silent letter in the middle.","Keskellä on äänetön kirjain.","b-u-y: the u is silent.","b-u-y: u ei äänny."],
+ ["leave","The long [ii] is spelt with two different vowels.","Pitkä [ii] kirjoitetaan kahdella eri vokaalilla.","l-ea-ve.","l-ea-ve."],
+ ["quick","The [kw] sound is spelt with a letter pair, and the end too.","[kw]-äänne kirjoitetaan kirjainparilla, samoin loppu.","qu + ck: qu-i-ck.","qu + ck: qu-i-ck."],
+ ["cheeky","The long [ii] – how is it spelt here?","Pitkä [ii] – miten se kirjoitetaan tässä?","ch-ee-ky.","ch-ee-ky."],
+ ["wonderful","The first vowel isn't spelt the way it sounds.","Ensimmäinen vokaali ei kirjoiteta niin kuin se kuulostaa.","won-der-ful: o says [a].","won-der-ful: o lausutaan [a]."],
+ ["lovely","The first vowel isn't spelt the way it sounds.","Ensimmäinen vokaali ei kirjoiteta niin kuin se kuulostaa.","love + ly: o says [a].","love + ly: o lausutaan [a]."],
+ ["expensive","Split it into parts: three syllables.","Tavuta: kolme tavua.","ex-pen-sive.","ex-pen-sive."],
+ ["explore","Split it into parts: two syllables.","Tavuta: kaksi tavua.","ex-plore.","ex-plore."],
+ ["rupee","The long [ii] at the end – how is it spelt?","Lopun pitkä [ii] – miten se kirjoitetaan?","ru-p-ee.","ru-p-ee."],
+ ["spoon","The long [uu] – how is it spelt?","Pitkä [uu] – miten se kirjoitetaan?","sp-oo-n.","sp-oo-n."],
+ ["stuff",DOUBLE[0],DOUBLE[1],"Double f: stu-ff.","Kaksi f:ää: stu-ff."],
+ ["smell",DOUBLE[0],DOUBLE[1],"Double l: sme-ll.","Kaksi l:ää: sme-ll."],
  ["choir","It isn't spelt the way it sounds. It starts like chair.","Sana ei kirjoiteta niin kuin se kuulostaa. Alku on sama kuin sanassa chair.","Said [kwaiə], spelt c-h-o-i-r.","Lausutaan [kwaiə], kirjoitetaan c-h-o-i-r."],
  ["stomach","The [k] sound is spelt with two letters here.","Äänne [k] kirjoitetaan tässä kahdella kirjaimella.","ch says [k]: s-t-o-m-a-c-h.","ch lausutaan [k]: s-t-o-m-a-c-h."],
  ["headache","The end isn't spelt the way it sounds.","Loppuosa ei kirjoiteta niin kuin se kuulostaa.","head + ache (ache = [eik]).","head + ache (ache = [eik])."],
@@ -519,62 +613,76 @@ function migrate(s){
 let S=migrate(load()||{start:todayStr(),items:{},km:0,daysDone:{},strict:true,extra:[]});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dayIndex(){const a=new Date(S.start+"T00:00:00"),b=new Date(todayStr()+"T00:00:00");return Math.floor((b-a)/864e5)+1}
-function curDay(){return Math.max(1,Math.min(9,dayIndex()))}
-function unlockedSets(){const d=curDay(),out=new Set(S.extra); for(let i=1;i<=Math.min(d,8);i++)(UNLOCK[i]||[]).forEach(x=>out.add(x)); return out}
+function curDay(){return Math.max(1,dayIndex())}        // continuous day counter; due dates are day numbers
+function unlockedSets(){return new Set(Object.keys(SETS).map(Number))}
 function st(id){return S.items[id]||(S.items[id]={box:0,due:0,wrong:0,right:0})}
 function isMastered(id){return (S.items[id]||{}).box>=4}
 /* Word states shown on the progress bar */
 function wordState(id){const s=S.items[id]; if(!s||s.box===0) return "new";
   if(s.box>=4) return "learned"; if(s.box===3) return "once";
   return (s.box===2||s.nr)?"almost":"notyet";}
-/* Everything due today. On day 8 every word that isn't learned yet is due, so nothing shaky is left unchecked before the test. */
-function dueItems(){const d=curDay(),u=unlockedSets();
-  return ITEMS.filter(i=>u.has(i.set)).filter(i=>{const s=S.items[i.id];
+/* Spacing: right once → 2 days; learned → 4, 7, 14, 30 days, so old words keep coming back before they fade */
+const INTERVAL={3:2,4:4,5:7,6:14,7:30};
+function dueItems(){const d=curDay();
+  return ITEMS.filter(i=>{const s=S.items[i.id];
     if(!s||s.box===0) return true;
     if(s.ld===d) return false;                          // already practised today
-    return s.due<=d || (d===8&&s.box<4);});}
-/* Today's plan: due words in priority order, sized to the day's time budget using his measured speed. */
-const NEW_FLOOR=35;
-function dayMinutes(d){return d<=5?45:50}
+    return s.due<=d;});}
+/* ---- Daily plan for continuous learning ----
+   1. this chapter's words missed recently   2. new IMPORTANT words of this chapter (a few a day)
+   3. this chapter's other reviews            4. a share of older words (lapsed first, then the most overdue)
+   5. new other words of this chapter, sprinkled in (more once all important words have been introduced) */
+const NEW_IMP_PER_DAY=8, NEW_OTHER_PER_DAY=3, NEW_OTHER_AFTER_IMP=8, OLD_MIN_SHARE=0.15, OLD_MAX_SHARE=0.3;
+function dailyMinutes(){return S.dailyMin||20}
 function secsPerCard(){const t=S.timing; return t&&t.n>=10?Math.min(90,Math.max(8,t.secs/t.n)):25}
-function prioritised(){
-  const due=dueItems(), box=b=>due.filter(i=>S.items[i.id]&&S.items[i.id].box===b);
-  const fresh=patternSorted(due.filter(i=>!S.items[i.id]||S.items[i.id].box===0));
-  return {b1:box(1),b3:box(3),fresh,b2:box(2),b4:box(4)};
-}
-/* New words introduced today (first seen today). Older saves have no first-seen day: a word practised today
-   with exactly one answer ever was new today. */
-function newToday(d){return ITEMS.filter(i=>{const s=S.items[i.id]; if(!s) return false;
+function isCur(i){return inChapter(i,CURRENT_CHAPTER)}
+function introducedToday(d,filter){return ITEMS.filter(i=>{const s=S.items[i.id]; if(!s||!filter(i)) return false;
   return s.fs!=null ? s.fs===d : (s.ld===d && (s.right||0)+(s.wrong||0)===1)}).length}
+function practisedToday(d,filter){return ITEMS.filter(i=>filter(i)&&S.items[i.id]&&S.items[i.id].ld===d).length}
 /* The day's size is fixed the first time the plan is made that day, so the count only goes down as he works */
 function dayBudget(d){
-  if(!S.dayBudget||S.dayBudget.d!==d){ S.dayBudget={d,cards:Math.round(dayMinutes(d)*60/secsPerCard())}; save(); }
+  if(!S.dayBudget||S.dayBudget.d!==d||S.dayBudget.min!==dailyMinutes()){ S.dayBudget={d,min:dailyMinutes(),cards:Math.round(dailyMinutes()*60/secsPerCard())}; save(); }
   return S.dayBudget.cards;
 }
+const BOX_ORDER={1:0,3:1,2:2,4:3,5:4,6:5,7:6};
+function byNeed(a,b){const A=S.items[a.id],B=S.items[b.id]; return (BOX_ORDER[A.box]-BOX_ORDER[B.box])||(A.due-B.due)}
+function oldNeed(a,b){const A=S.items[a.id],B=S.items[b.id], g=x=>x.box<=2?0:x.box===3?1:2; return (g(A)-g(B))||(A.due-B.due)}
+function planParts(){
+  const d=curDay(), due=dueItems(), sv=i=>S.items[i.id]&&S.items[i.id].box>0;
+  const curRev=due.filter(i=>isCur(i)&&sv(i)).sort(byNeed);
+  const oldRev=due.filter(i=>!isCur(i)&&sv(i)).sort(oldNeed);
+  const freshImp=patternSorted(due.filter(i=>isCur(i)&&!sv(i)&&isImportant(i)));
+  const freshOther=patternSorted(due.filter(i=>!sv(i)&&!(isCur(i)&&isImportant(i))));   // incl. never-practised older words
+  const budget=dayBudget(d), done=S.daysDone[d]||0;
+  const impLeft=Math.max(0,NEW_IMP_PER_DAY-introducedToday(d,i=>isCur(i)&&isImportant(i)));
+  const otherLimit=freshImp.length?NEW_OTHER_PER_DAY:NEW_OTHER_AFTER_IMP;
+  const otherLeft=Math.max(0,otherLimit-introducedToday(d,i=>!(isCur(i)&&isImportant(i))));
+  const oldDone=practisedToday(d,i=>!isCur(i));
+  const oldMin=Math.max(0,Math.round(budget*OLD_MIN_SHARE)-oldDone), oldMax=Math.max(0,Math.round(budget*OLD_MAX_SHARE)-oldDone);
+  return {d,budget,done,curRev,oldRev,freshImp,freshOther,impLeft,otherLeft,oldMin,oldMax};
+}
 function todayPlan(){
-  const d=curDay(); if(d>8) return [];
-  const p=prioritised(), doneToday=S.daysDone[d]||0;
-  const budget=Math.max(0,dayBudget(d)-doneToday);
-  const floorLeft=Math.max(0,NEW_FLOOR-newToday(d));        // the minimum counts words already introduced today
-  const floorFresh=p.fresh.slice(0,floorLeft), restFresh=p.fresh.slice(floorLeft);
-  const must=[...p.b1,...p.b3,...floorFresh];                     // missed yesterday, nearly learned, new words
-  const opt=[...p.b2,...p.b4,...restFresh];
-  const plan=must.slice(0,Math.max(budget,floorFresh.length?must.length:0));
-  for(const i of opt){ if(plan.length>=budget) break; plan.push(i); }
+  const p=planParts(), left=Math.max(0,p.budget-p.done);
+  const missed=p.curRev.filter(i=>S.items[i.id].box===1), curRest=p.curRev.filter(i=>S.items[i.id].box!==1);
+  const newImp=p.freshImp.slice(0,p.impLeft), newOther=p.freshOther.slice(0,p.otherLeft);
+  const oldA=p.oldRev.slice(0,Math.min(p.oldMin,p.oldMax)), oldB=p.oldRev.slice(oldA.length,p.oldMax);
+  const must=[...missed,...newImp,...oldA];                       // always in today's plan
+  const plan=[...must];
+  for(const i of [...curRest,...newOther,...oldB]){ if(plan.length>=Math.max(left,must.length)) break; plan.push(i); }
   return plan;
 }
 function planIds(){return new Set(todayPlan().map(i=>i.id))}
 /* Optional extra practice once the plan is done */
 function extraPool(){
   const d=curDay(), inPlan=planIds();
-  const moreDue=dueItems().filter(i=>!inPlan.has(i.id));
-  if(moreDue.length) return {kind:"due",items:moreDue};
-  const ahead=ITEMS.filter(i=>{const s=S.items[i.id]; return s&&s.box>0&&s.box<=2&&s.ld!==d&&unlockedSets().has(i.set)});
-  if(ahead.length) return {kind:"ahead",items:ahead};
+  const moreDue=dueItems().filter(i=>!inPlan.has(i.id)&&S.items[i.id]&&S.items[i.id].box>0);
+  if(moreDue.length) return {kind:"due",items:moreDue.sort((a,b)=>(isCur(b)-isCur(a))||byNeed(a,b))};
+  const ahead=ITEMS.filter(i=>{const s=S.items[i.id]; return s&&s.box>0&&s.box<=2&&s.ld!==d});
+  if(ahead.length) return {kind:"ahead",items:ahead.sort((a,b)=>isCur(b)-isCur(a))};
   return {kind:"free",items:tricky(30)};
 }
-function tricky(n=15){return ITEMS.filter(i=>S.items[i.id]&&(S.items[i.id].wrong>0||S.items[i.id].box===1))
-  .sort((a,b)=>(S.items[b.id].wrong-S.items[a.id].wrong)||(S.items[a.id].box-S.items[b.id].box)).slice(0,n)}
+function tricky(n=15){return ITEMS.filter(i=>S.items[i.id]&&(S.items[i.id].wrong>0||S.items[i.id].box===1)&&S.items[i.id].box<4)
+  .sort((a,b)=>(isCur(b)-isCur(a))||(S.items[b.id].wrong-S.items[a.id].wrong)||(S.items[a.id].box-S.items[b.id].box)).slice(0,n)}
 
 /* ---------------- SPELLING PATTERNS ---------------- */
 /* Primary pattern of each word, used to group a day's new words and show a short rule first. */
@@ -607,7 +715,7 @@ const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","
 function norm(s){s=s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:]/g," ").replace(/\s*\/\s*/g,"/").replace(/\s+/g," ").trim();
   s=s.replace(/(^| )(he|she|it)'s got(?= |$)/g,"$1$2 has got");
   for(const [c,f] of CONTR) s=s.replace(new RegExp("(^| )"+c+"(?= |$)","g"),"$1"+f);
-  s=s.replace(/\bfavorite\b/g,"favourite").replace(/\bpractise\b/g,"practice");
+  s=s.replace(/\bfavorite\b/g,"favourite").replace(/\bpractise\b/g,"practice").replace(/\bcolorful\b/g,"colourful").replace(/…/g," ");
   return s}
 function variants(en){ // expand "he/she" tokens
   const toks=norm(en).split(" "); let out=[""];
@@ -619,6 +727,12 @@ function variants(en){ // expand "he/she" tokens
    Finnish doesn't show the possessive (harjata hampaat), or a standard alternative (have got). */
 const ALT={
  "wanted":["I wanted"],
+ "bought":["we bought"],
+ "scissors":["a pair of scissors"],
+ "sunglasses":["a pair of sunglasses"],
+ "a first aid kit":["a first-aid kit"],
+ "what ... like":["what is it like","what's it like"],
+ "there is so much":["there's so much"],
  "a pool":["a swimming pool"],
  "There's a pool in the hotel.":["There's a swimming pool in the hotel."],
  "could":["could be"],
@@ -639,7 +753,7 @@ ALT["forget my books"]=ALT["forget my books"].filter(x=>x!=="forget books");
 ALT["remember my keys"]=ALT["remember my keys"].filter(x=>x!=="remember keys");
 /* Verb items: "to hope" etc. is also accepted, since the Finnish prompt is an infinitive */
 const VERB_SETS=new Set([6,7]);
-const VERBS=new Set(["hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
+const VERBS=new Set(["explore","buy","leave","cost","smell","hold on","unpack","ring","hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
 function isVerb(it){return (VERBS.has(it.en)||VERB_SETS.has(it.set)) && !/[.?!]$/.test(it.en)}
 function forms(it){return [it.en,...(ALT[it.en]||[])]}
 function allForms(it){const f=new Set(); forms(it).forEach(x=>variants(x).forEach(v=>{f.add(v); if(isVerb(it)) f.add("to "+v)})); return f}
@@ -655,6 +769,16 @@ const AME={en:"Nearly! This is American English. The book uses the British versi
 const OTHER={en:"Nearly! This is correct English too, but the book uses a different expression – what is it?",fi:"Melkein! Tämäkin on oikeaa englantia, mutta kirjassa on toinen ilmaus – mikä?"};
 const BOOKV=[
  [/^have (breakfast|lunch|dinner)$/,/^(to )?eat (breakfast|lunch|dinner)$/,OTHER],
+ [/^lovely$/,/^wonderful$/,{en:"Nearly! wonderful also fits, but for ihana the book uses another word here. What is it?",fi:"Melkein! wonderful sopii myös, mutta ihana on kirjassa tässä toinen sana. Mikä se on?"}],
+ [/^wonderful$/,/^lovely$/,{en:"Nearly! lovely also means ihana, but this one also means ihmeellinen. Which word fits both?",fi:"Melkein! lovely on myös ihana, mutta tämä sana tarkoittaa myös ihmeellinen. Mikä sana sopii molempiin?"}],
+ [/^a flashlight$/,/^((a|an|the) )?torch$/,{en:"Nearly! torch is the British word. The book uses the American word – what is it?",fi:"Melkein! torch on brittiläinen sana. Kirjassa on amerikkalainen sana – mikä se on?"}],
+ [/^a backpack$/,/^((a|an|the) )?rucksack$/,OTHER],
+ [/^quick$/,/^quickly$/,{en:"Nearly! quickly is also right for nopeasti, but the book uses the shorter word.",fi:"Melkein! quickly on myös nopeasti, mutta kirjassa on lyhyempi sana."}],
+ [/^stuff$/,/^things$/,OTHER],
+ [/^a thing$/,/^((a|an) )?object$/,OTHER],
+ [/^hey$/,/^(hi|hello)$/,{en:"Nearly! That also means hei, but the book uses another word here. What is it?",fi:"Melkein! Sekin tarkoittaa hei, mutta kirjassa on tässä toinen sana. Mikä se on?"}],
+ [/^hold on$/,/^(to )?wait$/,{en:"Nearly! wait also means odottaa, but the book uses a two-word expression.",fi:"Melkein! wait on myös odottaa, mutta kirjassa on kahden sanan ilmaus."}],
+ [/^cheeky$/,/^rude$/,OTHER],
  [/^a squad$/,/^((a|an|the) )?team$/,{en:"Nearly! “A team” is correct too, but the book uses another word. It is often used for a group of cheerleaders. What is it?",fi:"Melkein! “A team” on myös oikein, mutta kirjassa on toinen sana. Sitä käytetään usein cheerleader-ryhmästä. Mikä se on?"}],
  [/^forget my books$/,/^(to )?forget books$/,{en:"Nearly! Without a word before “books” it means books in general. Whose books? Add one word.",fi:"Melkein! Ilman sanaa ennen “books” se tarkoittaa kirjoja yleensä. Kenen kirjat? Lisää yksi sana."}],
  [/^remember my keys$/,/^(to )?remember keys$/,{en:"Nearly! Without a word before “keys” it means keys in general. Whose keys? Add one word.",fi:"Melkein! Ilman sanaa ennen “keys” se tarkoittaa avaimia yleensä. Kenen avaimet? Lisää yksi sana."}],
@@ -672,7 +796,7 @@ function check(item,input){
   const inp=norm(input); if(!inp) return {kind:"empty"};
   const group=FI_GROUP[item.fi]||[item];
   for(const g of group){ const f=matchForm(g,inp); if(f){
-      if(!capsOK(f,input)) return {kind:"article",caps:true,note:(/^[A-Z]/.test(f.trim())&&!/^[A-Z]/.test(input.trim()))
+      if(!capsOK(f,input)) return {kind:"article",caps:true,note:(/^[A-Z]/.test(f.trim())&&/[.!?]$/.test(f.trim())&&!/^[A-Z]/.test(input.trim()))
           ?{en:"Almost! A sentence starts with a capital letter.",fi:"Melkein! Lause alkaa isolla alkukirjaimella."}
           :{en:"Check the capital letters.",fi:"Tarkista isot alkukirjaimet."}};
       const poss=POSS.includes(g.en)&&f!==g.en;
@@ -728,50 +852,43 @@ function hintPattern(en){const w=en.replace(/\s*\/\s*/g,"/"); return w.split("")
 /* ---------------- UI ---------------- */
 const $v=document.getElementById("view");
 let view="home";
+function stateCounts(list){const c={learned:0,once:0,almost:0,notyet:0,new:0}; list.forEach(i=>c[wordState(i.id)]++); return c}
+function fillBar(prefix,c,total){for(const k of ["learned","once","almost","notyet"]) document.getElementById(prefix+k).style.width=(c[k]/total*100)+"%"}
 function renderRoute(){
-  const d=dayIndex(), el=document.getElementById("stops"); el.innerHTML="";
-  for(let k=1;k<=9;k++){const s=document.createElement("div"); s.className="stopdot"+(k<d?" done":"")+(k===d?" today":"")+(k===9?" test":"");
-    s.innerHTML="<span>"+(k===9?"Test":k)+"</span><i></i>"; el.appendChild(s)}
-  document.getElementById("dayline").textContent = d<1?"The route starts on "+new Date(S.start+"T00:00:00").toLocaleDateString("en-GB") : d>=9?(d===9?"Test day! A light review is enough.":"The test is done – great work!"):"Day "+d+" of 8 · test on day 9";
-  // The road is time: the car sits on today's signpost. Learning is shown separately, so the two never contradict.
-  const car=document.getElementById("car"), pos=Math.max(0,Math.min(8,d-1))/8;
-  car.style.left=`calc(15px + (100% - 30px) * ${pos})`; car.style.visibility=d<1?"hidden":"visible";
-  const total=ITEMS.length, c={learned:0,once:0,almost:0,notyet:0,new:0};
-  ITEMS.forEach(i=>c[wordState(i.id)]++);
-  document.getElementById("lcount").textContent=c.learned+" / "+total+" learned";
-  for(const k of ["learned","once","almost","notyet"]) document.getElementById("lb-"+k).style.width=(c[k]/total*100)+"%";
-  document.getElementById("lbar").setAttribute("aria-label",`${c.learned} learned, ${c.once} right once, ${c.almost} almost, ${c.notyet} not yet, of ${total}`);
-  const left=d>=1&&d<=8?todayPlan().length:0;
-  let msg;
-  if(d<1) msg="The route hasn't started yet.";
-  else if(d>=9) msg=d===9?"Good luck in the test!":"The test is done – great work!";
-  else if(left) msg=`<b>${left}</b> cards left in today's plan · about ${Math.max(1,Math.round(left*secsPerCard()/60))} min.`;
-  else msg="Today's plan is done ✓";
-  document.getElementById("status").innerHTML=msg;
+  const ch=CHAPTERS[CURRENT_CHAPTER], curW=ITEMS.filter(isCur), imp=curW.filter(i=>isImportant(i));
+  document.getElementById("dayline").textContent=`Learning ${ch.name} · ${curW.length} words, ${imp.length} important`;
+  document.getElementById("chname").textContent=ch.name;
+  const c=stateCounts(curW), a=stateCounts(ITEMS), ci=stateCounts(imp);
+  document.getElementById("lcount").textContent=c.learned+" / "+curW.length+" learned";
+  document.getElementById("impcount").textContent=ci.learned+" / "+imp.length+" learned";
+  document.getElementById("allcount").textContent=a.learned+" / "+ITEMS.length+" learned";
+  fillBar("lb-",c,curW.length); fillBar("ab-",a,ITEMS.length);
+  document.getElementById("lbar").setAttribute("aria-label",`${ch.name}: ${c.learned} learned, ${c.once} right once, ${c.almost} almost, ${c.notyet} not yet, of ${curW.length}`);
+  document.getElementById("abar").setAttribute("aria-label",`All words: ${a.learned} learned of ${ITEMS.length}`);
+  const left=todayPlan().length;
+  document.getElementById("status").innerHTML=left?`<b>${left}</b> cards left today · about ${Math.max(1,Math.round(left*secsPerCard()/60))} min.`:"Today's plan is done ✓";
 }
 function setView(v){view=v; document.body.classList.remove("session"); document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
   renderRoute(); ({home,practice:practiceStart,paper,progress,settings})[v](); window.scrollTo(0,0)}
 document.getElementById("tabs").onclick=e=>{const b=e.target.closest("button"); if(b)setView(b.dataset.v)};
 
 function extraLabel(x){return x.kind==="due"?`Extra round (${x.items.length} more cards)`:x.kind==="ahead"?"Extra: get ahead on tricky words":"Extra: review tricky words"}
+function planMix(plan){const m={imp:0,other:0,cur:0,old:0};
+  plan.forEach(i=>{const s=S.items[i.id], seen=s&&s.box>0; if(!seen&&isCur(i)&&isImportant(i)) m.imp++; else if(!seen) m.other++; else if(isCur(i)) m.cur++; else m.old++}); return m}
 function home(){
-  const d=curDay(), plan=todayPlan(), mins=Math.max(1,Math.round(plan.length*secsPerCard()/60)), sessions=Math.max(1,Math.ceil(mins/15));
-  const newSets=(UNLOCK[d]||[]).map(s=>SETS[s]).join(" + ");
-  const pt=PAPER[Math.min(d,8)];
-  let h=`<section><h2>${d>=9?"Test day":"Today's tasks"}</h2><div class="panel">`;
-  if(d>=9){h+=bi({en:"In the morning, 5 minutes: go through the tricky words once (Paper → Tricky words). Nothing new to learn. Good luck in the test!",
-     fi:"Aamulla 5 minuuttia: käy vaikeat sanat kerran läpi (Paperi → Vaikeat sanat). Ei uutta opeteltavaa. Onnea kokeeseen!"})}
-  else{
-   h+=`<div class="task"><span class="tag">App</span><div><h3>${plan.length? "Today's plan: "+plan.length+" cards":"Today's plan is done ✓"}</h3>
-     ${plan.length?bi({en:`About ${mins} min – for example ${sessions} session${sessions>1?"s":""} of up to 15 minutes. ${newSets?"New sets today: "+newSets+". ":""}${d===8?"Today every word that isn't learned yet comes back once more.":""}`,
-          fi:`Päivän suunnitelma: ${plan.length} korttia, noin ${mins} min – esim. ${sessions} kertaa enintään 15 minuuttia. ${newSets?"Uudet sarjat tänään: "+newSets+". ":""}${d===8?"Tänään kaikki vielä oppimattomat sanat tulevat kerran uudestaan.":""}`})
+  const d=curDay(), plan=todayPlan(), mins=Math.max(1,Math.round(plan.length*secsPerCard()/60)), sessions=Math.max(1,Math.ceil(mins/15)), m=planMix(plan);
+  const pt=TASKS[d%TASKS.length];
+  const parts=[m.imp&&`${m.imp} new important word${m.imp>1?"s":""}`,m.other&&`${m.other} other new word${m.other>1?"s":""}`,m.cur&&`${m.cur} review${m.cur>1?"s":""} from this chapter`,m.old&&`${m.old} older word${m.old>1?"s":""}`].filter(Boolean);
+  const partsFi=[m.imp&&`${m.imp} uutta tärkeää sanaa`,m.other&&`${m.other} muuta uutta sanaa`,m.cur&&`${m.cur} kertausta tästä kappaleesta`,m.old&&`${m.old} vanhaa sanaa`].filter(Boolean);
+  let h=`<section><h2>Today's tasks</h2><div class="panel">
+   <div class="task"><span class="tag">App</span><div><h3>${plan.length? "Today's plan: "+plan.length+" cards":"Today's plan is done ✓"}</h3>
+     ${plan.length?bi({en:`${parts.join(", ")}. About ${mins} min – for example ${sessions} session${sessions>1?"s":""} of up to 15 minutes.`,
+          fi:`Tänään: ${partsFi.join(", ")}. Noin ${mins} min – esim. ${sessions} kertaa enintään 15 minuuttia.`})
       :bi({en:"Well done! Extra practice below is optional.",fi:"Hienoa! Alla oleva lisäharjoitus on vapaaehtoista."})}</div></div>
-     <div class="task"><span class="tag paper">Paper</span><div><h3>${esc(pt[0])}</h3>${bi({en:pt[1],fi:pt[2]+" "+pt[3]})}</div></div>`;
-  }
-  const x=d<=8?extraPool():null;
+   <div class="task"><span class="tag paper">Paper</span><div><h3>${esc(pt[0])}</h3>${bi({en:pt[1],fi:pt[2]+" "+pt[3]})}</div></div>`;
+  const x=extraPool();
   h+=`<div class="btnrow">${plan.length?`<button class="btn primary" id="go">Start a round</button>`:""}
-      ${x&&x.items.length?`<button class="btn ${plan.length?"ghost":"primary"}" id="extra">${extraLabel(x)}</button>`:""}</div></div></section>
-   ${d>=6&&d<=8&&!plan.length?'<section><div class="panel"><p class="small muted" style="margin:0">The mock test is on the Paper tab.</p></div></section>':""}`;
+      ${x&&x.items.length?`<button class="btn ${plan.length?"ghost":"primary"}" id="extra">${extraLabel(x)}</button>`:""}</div></div></section>`;
   $v.innerHTML=h;
   const g=document.getElementById("go"); if(g) g.onclick=()=>startSession("plan");
   const e=document.getElementById("extra"); if(e) e.onclick=()=>startSession("extra");
@@ -793,7 +910,10 @@ function startSession(kind){
   if(kind==="extra"){const x=extraPool(); pool=x.items; free=x.kind==="free"}
   else pool=todayPlan();
   if(!pool.length){practiceStart();return}
-  const take=pool.slice(0,15);                                // pool is already in priority order
+  const isNew=i=>!S.items[i.id]||S.items[i.id].box===0;
+  const newQ=pool.filter(isNew), revQ=pool.filter(i=>!isNew(i));         // pool is already in priority order
+  const nNew=Math.min(newQ.length,Math.max(5,15-revQ.length));
+  const take=[...revQ.slice(0,15-nNew),...newQ.slice(0,nNew)];
   const seen=shuffle(take.filter(i=>S.items[i.id]&&S.items[i.id].box>0));
   const fresh=patternSorted(take.filter(i=>!S.items[i.id]||S.items[i.id].box===0));
   // Warm-up with review words, then the new words grouped by pattern, each group led by its rule card
@@ -910,7 +1030,11 @@ function onCheck(){
   const it=BYID[c.id];
   if(sess.mode==="study"){
     if(check(it,ans.value).kind==="ok"){ sess.fixed++; S.km+=2;
-      fb.innerHTML+=`<p>${c.fill?"Good. This word comes back tomorrow.":"Good. This word comes back later in this round – try to remember it then."}</p>`; finishCard(); }
+      // success: switch the whole card to green so it's clear he can move on
+      ans.classList.remove("no"); ans.classList.add("ok");
+      fb.innerHTML=`<div class="fb ok"><b>✓ Correct – well done!</b><div class="model">${esc(it.en.replace(/\s*\/\s*/g,"/"))}</div>
+        <div class="small">${c.fill?"This word comes back tomorrow.":"This word comes back later in this round – try to remember it then."}</div>
+        <div class="small" style="margin-top:6px"><b>Tap Next or press Enter to continue.</b></div></div>`; finishCard(); }
     else { const m=document.getElementById("studymodel"); if(m) m.classList.remove("covered"); ans.classList.add("no"); ans.select(); }
     return }
   const r=check(it,ans.value); if(r.kind==="empty")return;
@@ -979,7 +1103,7 @@ function grade(c,res,near){
   if(c.re||sess.free){ if(res==="wrong") {const s=st(c.id); s.wrong++} return }
   const s=st(c.id), d=curDay();
   if(!s.box&&s.fs==null) s.fs=d;
-  if(res==="first"){ s.right++; s.box = s.box>=3?4:3; s.due=d+(s.box===3?2:3); sess.first++; s.nr=false; }  // right on two different days → learned
+  if(res==="first"){ s.right++; s.box = s.box>=3?Math.min(7,s.box+1):3; s.due=d+INTERVAL[s.box]; sess.first++; s.nr=false; }  // right on two different days → learned
   else if(res==="alt"){ s.right++; s.box=Math.max(1,s.box); s.due=d+1 }
   else if(res==="later"){ s.box=Math.max(1,Math.min(s.box,2)); s.due=d+1; s.nr=true }
   else { s.wrong++; s.box=1; s.due=d+1; s.nr=!!near }
@@ -1005,25 +1129,23 @@ function paper(){
    <p class="small muted">The grown-up reads the Finnish aloud, the child writes the English on paper. Reveal the answer and mark it. Mistakes move to tomorrow's review.</p>
    <div class="choices">
     <button class="btn primary" data-p="tricky">Tricky words</button>
-    <button class="btn" data-p="mock">Mock test (40)</button>
-    <button class="btn" data-p="sent">Sentences (12)</button>
+    <button class="btn" data-p="mock">Chapter test (30)</button>
+    <button class="btn" data-p="sent">Sentences (ch. 1)</button>
     <button class="btn ghost" data-p="set">A whole set…</button>
    </div><div id="setpick"></div></div></section>`;
   $v.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.p;
     if(k==="tricky"){const t=tricky(15); runPaper(t.length?t.map(i=>({id:i.id})):shuffle(ITEMS.filter(i=>unlockedSets().has(i.set))).slice(0,10).map(i=>({id:i.id})),"Tricky words")}
-    if(k==="mock") runPaper(buildMock(),"Mock test");
+    if(k==="mock") runPaper(buildMock(),"Chapter test");
     if(k==="sent") runPaper(SENTENCES.map(s=>({fi:s[0],en:s[1]})),"Sentences");
     if(k==="set"){document.getElementById("setpick").innerHTML=`<div class="choices" style="margin-top:10px">${Object.entries(SETS).map(([n,t])=>`<button class="btn ghost" data-s="${n}">${t}</button>`).join("")}</div>`;
       document.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>runPaper(ITEMS.filter(i=>i.set==+x.dataset.s).map(i=>({id:i.id})),SETS[x.dataset.s]))}
   });
 }
-function buildMock(){
-  const weak=shuffle(ITEMS.filter(i=>{const s=S.items[i.id];return !s||s.box<=2})), strong=shuffle(ITEMS.filter(i=>!weak.includes(i)));
-  const picked=[...weak.slice(0,28)]; for(const i of strong){if(picked.length>=40)break;picked.push(i)}
-  for(const i of weak.slice(28)){if(picked.length>=40)break;picked.push(i)}
-  for(let s=1;s<=8;s++) if(!picked.some(i=>i.set===s)){const x=ITEMS.find(i=>i.set===s); picked[picked.length-1-s]=x}
-  return shuffle(picked).map(i=>({id:i.id}));
+function buildMock(){ // chapter test: important words first (weakest first), then other words of this chapter
+  const cur=ITEMS.filter(isCur), w=i=>{const s=S.items[i.id]; return s?s.box:0};
+  const imp=shuffle(cur.filter(i=>isImportant(i))).sort((a,b)=>w(a)-w(b)), oth=shuffle(cur.filter(i=>!isImportant(i))).sort((a,b)=>w(a)-w(b));
+  return shuffle([...imp.slice(0,22),...oth.slice(0,30-Math.min(22,imp.length))].slice(0,30)).map(i=>({id:i.id}));
 }
 function runPaper(list,title){P={list,title,i:0,ok:0,miss:[]}; paperCard()}
 function paperCard(){
@@ -1051,37 +1173,39 @@ function paperCard(){
 }
 
 /* ---- progress ---- */
+function setBarHTML(list){const c=stateCounts(list),n=list.length;
+  return `<div class="lbar" style="background:var(--line)">${["learned","once","almost","notyet"].map(k=>`<span class="s-${k}" style="width:${c[k]/n*100}%"></span>`).join("")}</div>`}
 function progress(){
-  const u=unlockedSets(); let rows="";
-  for(const [n,t] of Object.entries(SETS)){const its=ITEMS.filter(i=>i.set==n), m=its.filter(i=>isMastered(i.id)).length,
-    sn=its.filter(i=>S.items[i.id]&&S.items[i.id].box>0&&!isMastered(i.id)).length;
-    rows+=`<div class="setrow"><div style="display:flex;justify-content:space-between;gap:8px"><b>${t}</b><span class="small muted">${u.has(+n)?m+"/"+its.length:"unlocks later"}</span></div>
-     <div class="setbar"><span class="m" style="width:${m/its.length*100}%"></span><span class="s" style="width:${sn/its.length*100}%"></span></div></div>`}
+  let h="";
+  for(const c of Object.keys(CHAPTERS).map(Number).sort((a,b)=>b-a)){ const ch=CHAPTERS[c], words=ITEMS.filter(i=>inChapter(i,c));
+    const imp=words.filter(i=>isImportant(i,c)), cl=stateCounts(words).learned;
+    let rows=imp.length?`<div class="setrow"><div style="display:flex;justify-content:space-between;gap:8px"><b>★ Important words</b><span class="small muted">${stateCounts(imp).learned}/${imp.length}</span></div>${setBarHTML(imp)}</div>`:"";
+    for(const n of ch.sets){const its=ITEMS.filter(i=>i.set===n||i.linkSets.has(n));
+      rows+=`<div class="setrow"><div style="display:flex;justify-content:space-between;gap:8px"><b>${SETS[n]}</b><span class="small muted">${stateCounts(its).learned}/${its.length}</span></div>${setBarHTML(its)}</div>`}
+    h+=`<section><h2>${ch.name}${c===CURRENT_CHAPTER?" (now)":""}</h2><p class="small muted" style="margin:-4px 0 8px">${cl} / ${words.length} learned</p><div class="panel">${rows}</div></section>`;
+  }
   const t=tricky(20);
-  $v.innerHTML=`<section><h2>Sets</h2><div class="panel">${rows}
-    <div class="legend"><span style="--c:var(--field)">Learned for sure</span><span style="--c:var(--sign)">Practising</span></div></div></section>
-   <section><h2>Tricky words</h2><div class="panel">${t.length?`<ul class="tricky">${t.map(i=>`<li><b>${esc(i.en)}</b><br><span class="muted small" lang="fi">${esc(i.fi)}</span></li>`).join("")}</ul>`:"<p class='muted'>No tricky words yet. They appear here when something goes wrong.</p>"}</div></section>`;
+  $v.innerHTML=h+`<section><h2>Tricky words</h2><div class="panel">${t.length?`<ul class="tricky">${t.map(i=>`<li><b>${esc(i.en)}</b><br><span class="muted small" lang="fi">${esc(i.fi)}</span></li>`).join("")}</ul>`:"<p class='muted'>No tricky words right now. They appear here when something goes wrong.</p>"}</div></section>`;
 }
 
 /* ---- settings ---- */
 function settings(){
-  const locked=Object.keys(SETS).map(Number).filter(n=>!unlockedSets().has(n));
+  const cur=dailyMinutes();
   $v.innerHTML=`<section><h2>Settings</h2><div class="panel">
-   <label class="row">First day <input type="date" id="sd" value="${S.start}"></label>
-   <p class="small muted">The test is on day 9: ${new Date(new Date(S.start+"T00:00:00").getTime()+8*864e5).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}.</p>
-   <p class="small muted">Articles (a / an), capital letters and the book's wording are required, like in the test.</p>
-   ${locked.length?`<div class="btnrow"><button class="btn ghost" id="unl">Unlock the next set early (${SETS[locked[0]]})</button></div>`:""}
+   <h3>Daily practice time</h3>
+   <div class="btnrow" id="mins">${[10,15,20,30].map(m=>`<button class="btn ${m===cur?"primary":"ghost"}" data-m="${m}">${m} min</button>`).join("")}</div>
+   <p class="small muted">Today's plan is sized to this, using how fast he actually answers. Extra practice is always optional.</p>
+   <p class="small muted">Articles (a / an), capital letters and the book's wording are required, like in a word test.</p>
    <div class="btnrow" id="resetrow"><button class="btn bad" id="reset">Reset progress</button></div></div></section>`;
-  document.getElementById("sd").onchange=e=>{S.start=e.target.value||todayStr(); save(); setView("settings")};
-  const u=document.getElementById("unl"); if(u)u.onclick=()=>{S.extra.push(locked[0]); save(); setView("settings")};
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.dailyMin=+b.dataset.m; S.dayBudget=null; save(); setView("settings")});
   // In-page confirmation: the hosted page can't show browser pop-ups (confirm() is blocked there)
   document.getElementById("reset").onclick=()=>{
     const row=document.getElementById("resetrow");
-    row.innerHTML=`<p style="width:100%;margin:0">This returns the app to the start: all progress and tricky words are deleted, today becomes day 1 and only day 1's sets are open. The test moves to ${new Date(Date.now()+8*864e5).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}.</p>
+    row.innerHTML=`<p style="width:100%;margin:0">This deletes all progress for every chapter, including the words learned earlier. It can't be undone.</p>
       <button class="btn bad" id="resetyes">Yes, reset everything</button><button class="btn ghost" id="resetno">Cancel</button>`;
     document.getElementById("resetno").onclick=()=>setView("settings");
     document.getElementById("resetyes").onclick=()=>{
-      S=migrate({start:todayStr(),items:{},km:0,daysDone:{},strict:true,extra:[]});
+      S=migrate({start:todayStr(),items:{},km:0,daysDone:{},strict:true,extra:[],dailyMin:S.dailyMin});
       try{localStorage.removeItem(KEY)}catch(e){}
       save(); setView("home");
     };
