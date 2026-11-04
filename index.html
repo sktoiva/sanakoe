@@ -178,12 +178,15 @@ body.session .wrap{padding-top:12px}
 const SETS = {
  1:"Portal & beach", 2:"Device & road trip", 3:"Football", 4:"Adventure",
  5:"be & have", 6:"Daily routines", 7:"Hobbies", 8:"Feeling ill",
- 9:"At the market", 10:"Camping gear"
+ 9:"At the market", 10:"Camping gear",
+ 11:"Places in town", 12:"What to do in Mumbai", 13:"Where? Which way?", 14:"Max on the move"
 };
 /* Chapters. To add a chapter: append its sets to the end of RAW (never insert or reorder – word ids are positions),
    add the sets here, and mark important words with |* . A word that already exists is linked, not duplicated. */
-const CHAPTERS={1:{name:"Chapter 1",sets:[1,2,3,4,5,6,7,8]},2:{name:"Chapter 2",sets:[9,10]}};
-const CURRENT_CHAPTER=Math.max(...Object.keys(CHAPTERS).map(Number));
+const CHAPTERS={1:{name:"Chapter 1",sets:[1,2,3,4,5,6,7,8]},2:{name:"Chapter 2",sets:[9,10]},3:{name:"Chapter 3",sets:[11,12,13,14]}};
+/* The chapter being learned now is chosen in Settings (later chapters wait until then). Set from saved data below. */
+const LATEST_CHAPTER=Math.max(...Object.keys(CHAPTERS).map(Number));
+let CURRENT_CHAPTER=2;
 const CH_OF_SET={}; for(const [c,o] of Object.entries(CHAPTERS)) o.sets.forEach(x=>CH_OF_SET[x]=+c);
 const RAW = `
 #1
@@ -451,6 +454,84 @@ a tent|teltta|*
 a first aid kit|ensiapupakkaus|*
 an axe|kirves|*
 sunglasses|aurinkolasit|*
+#11
+a street|katu|*
+a bus stop|linja-autopysäkki|*
+a swim centre|uimahalli|*
+a mall|ostoskeskus|*
+a bike lane|pyörätie|*
+a train station|juna-asema|*
+traffic lights|liikennevalot|*
+a zebra crossing|suojatie|*
+a bridge|silta|*
+an amusement park|huvipuisto|*
+a playground|leikkipuisto|*
+a police station|poliisiasema|*
+a bakery|leipomo|*
+a pharmacy|apteekki|*
+a theatre|teatteri|*
+a church|kirkko|*
+#12
+a gateway|portti
+India|Intia
+a heart|sydän
+offer|tarjota
+everyone|jokainen|*
+a carriage|vaunu
+around|ympäri|*
+downtown|keskusta
+a tour|opastettu kierros
+a shoreline|rantaviiva
+magnificent|suurenmoinen
+an island|saari|*
+a cave|luola|*
+Indian|intialainen
+by ferry|lautalla|*
+a pier|laituri
+available|saatavilla
+different|eri
+comfortable|mukava
+a sunset|auringonlasku
+glowing|hohtava
+from north|pohjoisesta
+full of|täynnä|*
+a food stand|ruokakoju
+famous|kuuluisa|*
+a celebrity|kuuluisa henkilö, "julkkis"
+to south|etelään
+spend|viettää
+#13
+in front of|edessä|*
+next to|vieressä|*
+between|välissä|*
+opposite|vastapäätä|*
+at|jossakin|*
+in|sisällä|*
+on|päällä|*
+under|alla|*
+behind|takana|*
+to|johonkin|*
+from|jostakin|*
+over|yli|*
+under|ali|*
+past|ohi|*
+across|poikki|*
+through|läpi|*
+along|pitkin|*
+#14
+next to the bus stop|bussipysäkin vieressä|*
+between the trees|puiden välissä|*
+opposite the mall|ostoskeskusta vastapäätä|*
+at home|kotona|*
+Max is in front of the restaurant.|Max on ravintolan edessä.|*
+Max is running along the bridge.|Max juoksee siltaa pitkin.|*
+past the park|puiston ohi|*
+to the café|kahvilaan|*
+over the rock|kiven yli|*
+across the street|kadun poikki|*
+from school|koulusta|*
+under the bridge|sillan ali|*
+through the tunnel|tunnelin läpi|*
 `;
 const ITEMS=[]; {let s=0; const byEn={};
   RAW.trim().split("\n").forEach(l=>{l=l.trim(); if(!l)return; if(l[0]==="#"){s=+l.slice(1);return}
@@ -460,6 +541,7 @@ const ITEMS=[]; {let s=0; const byEn={};
     const it={id:"i"+ITEMS.length,set:s,en,fi,ch,chs:new Set([ch]),linkSets:new Set(),impIn:new Set(imp?[ch]:[])};
     ITEMS.push(it); byEn[en.toLowerCase()]=it; });}
 function inChapter(it,c){return it.chs.has(c)}
+function started(it){return it.ch<=CURRENT_CHAPTER}          // words of chapters not started yet stay hidden
 function isImportant(it,c=CURRENT_CHAPTER){return it.impIn.has(c)}
 const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 
@@ -501,6 +583,36 @@ const SILENT=["This word has a silent letter.","Sanassa on kirjain, joka ei ää
 const DOUBLE=["One letter is doubled. Which one?","Yksi kirjain on tuplana. Mikä?"];
 const TWOV=["Two vowels sit together here. Which comes first?","Kohdassa on kahden vokaalin yhdistelmä. Kumpi tulee ensin?"];
 const TIPS=[
+ ["magnificent","Two tricky spots: a silent letter in the middle, and the [s] sound near the end.","Kaksi hankalaa kohtaa: keskellä äänetön kirjain ja lopussa [s]-äänne.","mag-ni-fi-cent: g before n, c says [s].","mag-ni-fi-cent: g ennen n:ää, c lausutaan [s]."],
+ ["carriage","One letter is doubled, and the end isn't spelt the way it sounds.","Yksi kirjain on tuplana, eikä loppua kirjoiteta niin kuin se kuulostaa.","ca-rr-iage: double r, -iage.","ca-rr-iage: kaksi r:ää, -iage."],
+ ["island",SILENT[0],SILENT[1],"The s is silent: i-s-land.","s ei äänny: i-s-land."],
+ ["a heart","The vowel sound is spelt with two letters.","Vokaaliääni kirjoitetaan kahdella kirjaimella.","h-ea-rt (ea says [aa] here).","h-ea-rt (ea lausutaan tässä [aa])."],
+ ["a pier","The [iə] sound is spelt with two vowels.","[iə]-äänne kirjoitetaan kahdella vokaalilla.","p-ie-r.","p-ie-r."],
+ ["comfortable","Split it into parts: comfort + …","Tavuta: comfort + …","com-fort-able.","com-fort-able."],
+ ["available","Split it into parts: avail + …","Tavuta: avail + …","a-vail-able (ai).","a-vail-able (ai)."],
+ ["celebrity","The [s] sound is spelt with another letter.","[s]-äänne kirjoitetaan toisella kirjaimella.","c says [s]: c-e-le-bri-ty.","c lausutaan [s]: c-e-le-bri-ty."],
+ ["famous","The ending isn't spelt the way it sounds.","Loppua ei kirjoiteta niin kuin se kuulostaa.","fa-mous (-ous).","fa-mous (-ous)."],
+ ["through","It starts with a sound Finnish doesn't have, and the end has silent letters.","Alussa äänne, jota suomessa ei ole, ja lopussa äänettömiä kirjaimia.","th-r-ough: ough says [uu].","th-r-ough: ough lausutaan [uu]."],
+ ["glowing","The [ou] sound is spelt with two letters.","[ou]-äänne kirjoitetaan kahdella kirjaimella.","gl-ow-ing.","gl-ow-ing."],
+ ["gateway","It's made of two words.","Sana on kahdesta sanasta.","gate + way.","gate + way."],
+ ["shoreline","It's made of two words.","Sana on kahdesta sanasta.","shore + line.","shore + line."],
+ ["downtown","Both parts have the same vowel pair.","Molemmissa osissa on sama vokaalipari.","down + town (ow).","down + town (ow)."],
+ ["everyone","It's made of two words.","Sana on kahdesta sanasta.","every + one.","every + one."],
+ ["india","Countries and nationalities start with a capital letter.","Maat ja kansallisuudet kirjoitetaan isolla alkukirjaimella.","India / Indian with a capital I.","India / Indian isolla I:llä."],
+ ["pharmacy","The [f] sound is spelt with two letters, and the [s] with another letter.","[f]-äänne kirjoitetaan kahdella kirjaimella ja [s] toisella kirjaimella.","ph-ar-ma-c-y.","ph-ar-ma-c-y."],
+ ["theatre","The end isn't spelt the way it sounds.","Loppua ei kirjoiteta niin kuin se kuulostaa.","the-a-tre (British -tre; theater is also OK).","the-a-tre (brittiläinen -tre; theater käy myös)."],
+ ["centre","The end isn't spelt the way it sounds.","Loppua ei kirjoiteta niin kuin se kuulostaa.","cen-tre (British -tre; center is also OK).","cen-tre (brittiläinen -tre; center käy myös)."],
+ ["church","Two letter pairs say the same sound.","Kaksi kirjainparia lausutaan samalla tavalla.","ch-ur-ch.","ch-ur-ch."],
+ ["bridge","There's a silent letter before the end.","Ennen loppua on äänetön kirjain.","bri-dge (d is silent).","bri-dge (d ei äänny)."],
+ ["traffic lights","Two tricky spots: a double letter, and the [ai] sound.","Kaksi hankalaa kohtaa: tuplakirjain ja [ai]-äänne.","tra-ff-ic l-igh-ts.","tra-ff-ic l-igh-ts."],
+ ["zebra crossing",DOUBLE[0],DOUBLE[1],"zebra cro-ss-ing.","zebra cro-ss-ing."],
+ ["police","The [s] sound is spelt with another letter.","[s]-äänne kirjoitetaan toisella kirjaimella.","po-li-c-e station (-tion).","po-li-c-e station (-tion)."],
+ ["train station","Two tricky spots: two vowels together, and the ending.","Kaksi hankalaa kohtaa: kaksi vokaalia peräkkäin ja loppu.","tr-ai-n sta-tion.","tr-ai-n sta-tion."],
+ ["amusement","Split it into parts: a + muse + …","Tavuta: a + muse + …","a-muse-ment park.","a-muse-ment park."],
+ ["tunnel",DOUBLE[0],DOUBLE[1],"tu-nn-el.","tu-nn-el."],
+ ["opposite",DOUBLE[0],DOUBLE[1],"o-pp-o-site.","o-pp-o-site."],
+ ["between","The long [ii] – how is it spelt here?","Pitkä [ii] – miten se kirjoitetaan tässä?","betw-ee-n.","betw-ee-n."],
+ ["restaurant","The middle isn't spelt the way it sounds.","Keskiosaa ei kirjoiteta niin kuin se kuulostaa.","res-tau-rant (au).","res-tau-rant (au)."],
  ["mischievous","The ending is the tricky part: there is no extra i before -ous.","Loppu on hankala: ennen -ous ei ole ylimääräistä i:tä.","mis-chie-vous: ie in the middle, then -vous.","mis-chie-vous: keskellä ie, sitten -vous."],
  ["knife",SILENT[0],SILENT[1],"The k is silent: k-n-i-f-e.","k ei äänny: k-n-i-f-e."],
  ["scissors","It starts with a silent letter, and one letter is doubled.","Alussa on äänetön kirjain ja yksi kirjain on tuplana.","sc + double s: sc-i-ss-ors.","sc + kaksi s:ää: sc-i-ss-ors."],
@@ -611,6 +723,7 @@ function migrate(s){
   s.v=2; return s;
 }
 let S=migrate(load()||{start:todayStr(),items:{},km:0,daysDone:{},strict:true,extra:[]});
+CURRENT_CHAPTER=Math.min(LATEST_CHAPTER,S.chapter||2);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dayIndex(){const a=new Date(S.start+"T00:00:00"),b=new Date(todayStr()+"T00:00:00");return Math.floor((b-a)/864e5)+1}
 function curDay(){return Math.max(1,dayIndex())}        // continuous day counter; due dates are day numbers
@@ -625,6 +738,7 @@ function wordState(id){const s=S.items[id]; if(!s||s.box===0) return "new";
 const INTERVAL={3:2,4:4,5:7,6:14,7:30};
 function dueItems(){const d=curDay();
   return ITEMS.filter(i=>{const s=S.items[i.id];
+    if(!started(i)) return false;
     if(!s||s.box===0) return true;
     if(s.ld===d) return false;                          // already practised today
     return s.due<=d;});}
@@ -715,7 +829,7 @@ const CONTR=[["i'm","i am"],["you're","you are"],["we're","we are"],["they're","
 function norm(s){s=s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.!?,;:]/g," ").replace(/\s*\/\s*/g,"/").replace(/\s+/g," ").trim();
   s=s.replace(/(^| )(he|she|it)'s got(?= |$)/g,"$1$2 has got");
   for(const [c,f] of CONTR) s=s.replace(new RegExp("(^| )"+c+"(?= |$)","g"),"$1"+f);
-  s=s.replace(/\bfavorite\b/g,"favourite").replace(/\bpractise\b/g,"practice").replace(/\bcolorful\b/g,"colourful").replace(/…/g," ");
+  s=s.replace(/\bfavorite\b/g,"favourite").replace(/\bpractise\b/g,"practice").replace(/\bcolorful\b/g,"colourful").replace(/\btheater\b/g,"theatre").replace(/\bcenter\b/g,"centre").replace(/é/g,"e").replace(/…/g," ");
   return s}
 function variants(en){ // expand "he/she" tokens
   const toks=norm(en).split(" "); let out=[""];
@@ -728,6 +842,8 @@ function variants(en){ // expand "he/she" tokens
 const ALT={
  "wanted":["I wanted"],
  "bought":["we bought"],
+ "traffic lights":["a traffic light"],
+ "everyone":["everybody"],
  "scissors":["a pair of scissors"],
  "sunglasses":["a pair of sunglasses"],
  "a first aid kit":["a first-aid kit"],
@@ -753,7 +869,7 @@ ALT["forget my books"]=ALT["forget my books"].filter(x=>x!=="forget books");
 ALT["remember my keys"]=ALT["remember my keys"].filter(x=>x!=="remember keys");
 /* Verb items: "to hope" etc. is also accepted, since the Finnish prompt is an infinitive */
 const VERB_SETS=new Set([6,7]);
-const VERBS=new Set(["explore","buy","leave","cost","smell","hold on","unpack","ring","hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
+const VERBS=new Set(["offer","spend","explore","buy","leave","cost","smell","hold on","unpack","ring","hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
 function isVerb(it){return (VERBS.has(it.en)||VERB_SETS.has(it.set)) && !/[.?!]$/.test(it.en)}
 function forms(it){return [it.en,...(ALT[it.en]||[])]}
 function allForms(it){const f=new Set(); forms(it).forEach(x=>variants(x).forEach(v=>{f.add(v); if(isVerb(it)) f.add("to "+v)})); return f}
@@ -779,6 +895,16 @@ const BOOKV=[
  [/^hey$/,/^(hi|hello)$/,{en:"Nearly! That also means hei, but the book uses another word here. What is it?",fi:"Melkein! Sekin tarkoittaa hei, mutta kirjassa on tässä toinen sana. Mikä se on?"}],
  [/^hold on$/,/^(to )?wait$/,{en:"Nearly! wait also means odottaa, but the book uses a two-word expression.",fi:"Melkein! wait on myös odottaa, mutta kirjassa on kahden sanan ilmaus."}],
  [/^cheeky$/,/^rude$/,OTHER],
+ [/^a zebra crossing$/,/^((a|the) )?(crosswalk|pedestrian crossing)$/,AME],
+ [/^a pharmacy$/,/^((a|the) )?(drugstore|chemist'?s?)$/,OTHER],
+ [/^a mall$/,/^((a|the) )?shopping (centre|center)$/,OTHER],
+ [/^a swim centre$/,/^((a|the) )?(swimming (pool|hall|baths)|pool)$/,OTHER],
+ [/^opposite$/,/^across from$/,AME],
+ [/^next to$/,/^beside$/,OTHER],
+ [/^downtown$/,/^((the )?(city|town) centre)$/,OTHER],
+ [/^a food stand$/,/^((a|the) )?(food stall|stall)$/,OTHER],
+ [/^a celebrity$/,/^((a|the) )?famous person$/,OTHER],
+ [/^magnificent$/,/^(great|wonderful|amazing|awesome)$/,OTHER],
  [/^a squad$/,/^((a|an|the) )?team$/,{en:"Nearly! “A team” is correct too, but the book uses another word. It is often used for a group of cheerleaders. What is it?",fi:"Melkein! “A team” on myös oikein, mutta kirjassa on toinen sana. Sitä käytetään usein cheerleader-ryhmästä. Mikä se on?"}],
  [/^forget my books$/,/^(to )?forget books$/,{en:"Nearly! Without a word before “books” it means books in general. Whose books? Add one word.",fi:"Melkein! Ilman sanaa ennen “books” se tarkoittaa kirjoja yleensä. Kenen kirjat? Lisää yksi sana."}],
  [/^remember my keys$/,/^(to )?remember keys$/,{en:"Nearly! Without a word before “keys” it means keys in general. Whose keys? Add one word.",fi:"Melkein! Ilman sanaa ennen “keys” se tarkoittaa avaimia yleensä. Kenen avaimet? Lisää yksi sana."}],
@@ -858,13 +984,13 @@ function renderRoute(){
   const ch=CHAPTERS[CURRENT_CHAPTER], curW=ITEMS.filter(isCur), imp=curW.filter(i=>isImportant(i));
   document.getElementById("dayline").textContent=`Learning ${ch.name} · ${curW.length} words, ${imp.length} important`;
   document.getElementById("chname").textContent=ch.name;
-  const c=stateCounts(curW), a=stateCounts(ITEMS), ci=stateCounts(imp);
+  const startedW=ITEMS.filter(started), c=stateCounts(curW), a=stateCounts(startedW), ci=stateCounts(imp);
   document.getElementById("lcount").textContent=c.learned+" / "+curW.length+" learned";
   document.getElementById("impcount").textContent=ci.learned+" / "+imp.length+" learned";
-  document.getElementById("allcount").textContent=a.learned+" / "+ITEMS.length+" learned";
-  fillBar("lb-",c,curW.length); fillBar("ab-",a,ITEMS.length);
+  document.getElementById("allcount").textContent=a.learned+" / "+startedW.length+" learned";
+  fillBar("lb-",c,curW.length); fillBar("ab-",a,startedW.length);
   document.getElementById("lbar").setAttribute("aria-label",`${ch.name}: ${c.learned} learned, ${c.once} right once, ${c.almost} almost, ${c.notyet} not yet, of ${curW.length}`);
-  document.getElementById("abar").setAttribute("aria-label",`All words: ${a.learned} learned of ${ITEMS.length}`);
+  document.getElementById("abar").setAttribute("aria-label",`All words: ${a.learned} learned of ${startedW.length}`);
   const left=todayPlan().length;
   document.getElementById("status").innerHTML=left?`<b>${left}</b> cards left today · about ${Math.max(1,Math.round(left*secsPerCard()/60))} min.`:"Today's plan is done ✓";
 }
@@ -886,6 +1012,8 @@ function home(){
           fi:`Tänään: ${partsFi.join(", ")}. Noin ${mins} min – esim. ${sessions} kertaa enintään 15 minuuttia.`})
       :bi({en:"Well done! Extra practice below is optional.",fi:"Hienoa! Alla oleva lisäharjoitus on vapaaehtoista."})}</div></div>
    <div class="task"><span class="tag paper">Paper</span><div><h3>${esc(pt[0])}</h3>${bi({en:pt[1],fi:pt[2]+" "+pt[3]})}</div></div>`;
+  if(CURRENT_CHAPTER<LATEST_CHAPTER){ const imp=ITEMS.filter(i=>isCur(i)&&isImportant(i)), done=imp.filter(i=>wordState(i.id)==="learned").length;
+    if(imp.length&&done/imp.length>=0.9) h+=`<div class="task"><span class="tag">Next</span><div><h3>${CHAPTERS[CURRENT_CHAPTER+1].name} is ready</h3>${bi({en:`${done} of ${imp.length} important words in ${CHAPTERS[CURRENT_CHAPTER].name} are learned. Start the next chapter in Settings whenever you like – this chapter keeps being reviewed.`,fi:`${CHAPTERS[CURRENT_CHAPTER].name}: ${done}/${imp.length} tärkeää sanaa opittu. Seuraavan kappaleen voi aloittaa Asetuksista – tätä kappaletta kerrataan edelleen.`})}</div></div>`; }
   const x=extraPool();
   h+=`<div class="btnrow">${plan.length?`<button class="btn primary" id="go">Start a round</button>`:""}
       ${x&&x.items.length?`<button class="btn ${plan.length?"ghost":"primary"}" id="extra">${extraLabel(x)}</button>`:""}</div></div></section>`;
@@ -1178,6 +1306,8 @@ function setBarHTML(list){const c=stateCounts(list),n=list.length;
 function progress(){
   let h="";
   for(const c of Object.keys(CHAPTERS).map(Number).sort((a,b)=>b-a)){ const ch=CHAPTERS[c], words=ITEMS.filter(i=>inChapter(i,c));
+    if(c>CURRENT_CHAPTER){ const imp=words.filter(i=>isImportant(i,c)).length;
+      h+=`<section><h2>${ch.name} (next)</h2><div class="panel"><p class="small muted" style="margin:0">${words.length} words, ${imp} important – waiting. Start it in Settings when you're ready.</p></div></section>`; continue }
     const imp=words.filter(i=>isImportant(i,c)), cl=stateCounts(words).learned;
     let rows=imp.length?`<div class="setrow"><div style="display:flex;justify-content:space-between;gap:8px"><b>★ Important words</b><span class="small muted">${stateCounts(imp).learned}/${imp.length}</span></div>${setBarHTML(imp)}</div>`:"";
     for(const n of ch.sets){const its=ITEMS.filter(i=>i.set===n||i.linkSets.has(n));
@@ -1192,12 +1322,22 @@ function progress(){
 function settings(){
   const cur=dailyMinutes();
   $v.innerHTML=`<section><h2>Settings</h2><div class="panel">
-   <h3>Daily practice time</h3>
+   <h3>Chapter being learned</h3>
+   <div class="btnrow" id="chs">${Object.keys(CHAPTERS).map(Number).map(c=>`<button class="btn ${c===CURRENT_CHAPTER?"primary":"ghost"}" data-c="${c}">${CHAPTERS[c].name}${c===CURRENT_CHAPTER?" (now)":""}</button>`).join("")}</div>
+   <p class="small muted" id="chnote">New words come from this chapter, important ones first. Earlier chapters keep being reviewed; later ones wait.</p>
+   <h3 style="margin-top:18px">Daily practice time</h3>
    <div class="btnrow" id="mins">${[10,15,20,30].map(m=>`<button class="btn ${m===cur?"primary":"ghost"}" data-m="${m}">${m} min</button>`).join("")}</div>
    <p class="small muted">Today's plan is sized to this, using how fast he actually answers. Extra practice is always optional.</p>
    <p class="small muted">Articles (a / an), capital letters and the book's wording are required, like in a word test.</p>
    <div class="btnrow" id="resetrow"><button class="btn bad" id="reset">Reset progress</button></div></div></section>`;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.dailyMin=+b.dataset.m; S.dayBudget=null; save(); setView("settings")});
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ const c=+b.dataset.c; if(c===CURRENT_CHAPTER) return;
+    const note=document.getElementById("chnote");
+    note.innerHTML=`<b>Switch to ${CHAPTERS[c].name}?</b> ${c>CURRENT_CHAPTER?"Its new words start today. "+CHAPTERS[CURRENT_CHAPTER].name+" keeps being reviewed with the older words.":"New words will come from this chapter again."} No progress is lost.
+      <span class="btnrow"><button class="btn primary" id="chyes">Yes, switch</button><button class="btn ghost" id="chno">Cancel</button></span>`;
+    document.getElementById("chno").onclick=()=>setView("settings");
+    document.getElementById("chyes").onclick=()=>{S.chapter=c; CURRENT_CHAPTER=c; S.dayBudget=null; save(); setView("home")};
+  });
   // In-page confirmation: the hosted page can't show browser pop-ups (confirm() is blocked there)
   document.getElementById("reset").onclick=()=>{
     const row=document.getElementById("resetrow");
