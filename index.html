@@ -179,11 +179,12 @@ const SETS = {
  1:"Portal & beach", 2:"Device & road trip", 3:"Football", 4:"Adventure",
  5:"be & have", 6:"Daily routines", 7:"Hobbies", 8:"Feeling ill",
  9:"At the market", 10:"Camping gear",
- 11:"Places in town", 12:"What to do in Mumbai", 13:"Where? Which way?", 14:"Max on the move"
+ 11:"Places in town", 12:"What to do in Mumbai", 13:"Where? Which way?", 14:"Max on the move",
+ 15:"Breakfast", 16:"At the hotel", 17:"there is / there are"
 };
 /* Chapters. To add a chapter: append its sets to the end of RAW (never insert or reorder – word ids are positions),
    add the sets here, and mark important words with |* . A word that already exists is linked, not duplicated. */
-const CHAPTERS={1:{name:"Chapter 1",sets:[1,2,3,4,5,6,7,8]},2:{name:"Chapter 2",sets:[9,10]},3:{name:"Chapter 3",sets:[11,12,13,14]}};
+const CHAPTERS={1:{name:"Chapter 1",sets:[1,2,3,4,5,6,7,8]},2:{name:"Chapter 2",sets:[9,10]},3:{name:"Chapter 3",sets:[11,12,13,14]},4:{name:"Chapter 4",sets:[15,16,17]}};
 /* The chapter being learned now is chosen in Settings (later chapters wait until then). Set from saved data below. */
 const LATEST_CHAPTER=Math.max(...Object.keys(CHAPTERS).map(Number));
 let CURRENT_CHAPTER=2;
@@ -199,7 +200,7 @@ Don't worry!|Älkää olko huolissanne!
 download|lataus
 complete|valmis
 could|saattaa (olla)
-anywhere|missä vain
+anywhere|missä vain, missään
 really|todella
 hope|toivoa
 so|niin
@@ -532,6 +533,62 @@ across the street|kadun poikki|*
 from school|koulusta|*
 under the bridge|sillan ali|*
 through the tunnel|tunnelin läpi|*
+#15
+porridge|puuro|*
+cereal|murot|*
+yogurt|jugurtti|*
+toast|paahtoleipä|*
+ham|kinkku|*
+cheese|juusto|*
+tea|tee|*
+hot chocolate|kaakao|*
+sausages|makkarat|*
+mushrooms|sienet|*
+fried eggs|paistetut kananmunat|*
+rolls|sämpylät|*
+sandwiches|voileivät|*
+berries|marjat|*
+waffles|vohvelit|*
+beans|pavut|*
+#16
+breakfast|aamiainen|*
+find out|saada selville|*
+all night|koko yön
+fix|korjata|*
+bring|tuoda|*
+them|heille
+before|ennen|*
+something|jotakin|*
+I'm starving.|Näännyn nälkään.
+a tray|tarjotin
+anywhere|missään|*
+I think so.|Luulen niin.|*
+Just a minute.|Hetkinen.|*
+any|yhtään|*
+room|tilaa
+a trolley|kärry
+a bottle|pullo|*
+no idea|ei aavistustakaan
+a cover|kansi
+let|antaa, sallia
+clean up|siivota
+a bath|kylpy|*
+connect|yhdistää|*
+meanwhile|sillä aikaa
+load|ladata
+#17
+There is a towel in the bag.|Laukussa on pyyhe.|*
+There are two forks on the table.|Pöydällä on kaksi haarukkaa.|*
+There isn't a towel in the bag.|Laukussa ei ole pyyhettä.|*
+There aren't any forks on the table.|Pöydällä ei ole yhtään haarukkaa.|*
+Is there a towel in the bag?|Onko laukussa pyyhettä?|*
+Are there forks on the table?|Onko pöydällä haarukoita?|*
+Yes, there is.|Kyllä on. (yksikkö)|*
+No, there isn't.|Ei ole. (yksikkö)|*
+Yes, there are.|Kyllä on. (monikko)|*
+No, there aren't.|Ei ole. (monikko)|*
+Is there porridge on the menu?|Onko ruokalistalla puuroa?|*
+Are there sausages on the menu?|Onko ruokalistalla makkaroita?|*
 `;
 const ITEMS=[]; {let s=0; const byEn={};
   RAW.trim().split("\n").forEach(l=>{l=l.trim(); if(!l)return; if(l[0]==="#"){s=+l.slice(1);return}
@@ -613,6 +670,33 @@ const TIPS=[
  ["opposite",DOUBLE[0],DOUBLE[1],"o-pp-o-site.","o-pp-o-site."],
  ["between","The long [ii] – how is it spelt here?","Pitkä [ii] – miten se kirjoitetaan tässä?","betw-ee-n.","betw-ee-n."],
  ["restaurant","The middle isn't spelt the way it sounds.","Keskiosaa ei kirjoiteta niin kuin se kuulostaa.","res-tau-rant (au).","res-tau-rant (au)."],
+ ["porridge","One letter is doubled, and the end isn't spelt the way it sounds.","Yksi kirjain on tuplana, eikä loppua kirjoiteta niin kuin se kuulostaa.","po-rr-i-dge: double r, -dge.","po-rr-i-dge: kaksi r:ää, -dge."],
+ ["cereal","The first sound is spelt with another letter, and two vowels sit together.","Ensimmäinen äänne kirjoitetaan toisella kirjaimella, ja kaksi vokaalia on peräkkäin.","c says [s]: c-er-ea-l.","c lausutaan [s]: c-er-ea-l."],
+ ["yogurt","It starts with the sound the Finnish j makes.","Alussa on suomen j-äänne.","y = Finnish j: y-o-gurt (yoghurt is also OK).","y = suomen j: y-o-gurt (yoghurt käy myös)."],
+ ["toast","The [ou] sound is spelt with two letters.","[ou]-äänne kirjoitetaan kahdella kirjaimella.","t-oa-st.","t-oa-st."],
+ ["cheese","The long [ii] – how is it spelt here? There's a silent letter at the end.","Pitkä [ii] – miten se kirjoitetaan tässä? Lopussa on äänetön kirjain.","ch-ee-se.","ch-ee-se."],
+ ["chocolate","The middle has a letter you hardly hear.","Keskellä on kirjain, jota tuskin kuulee.","choc-o-late.","choc-o-late."],
+ ["sausages","The first vowel sound is spelt with two letters.","Ensimmäinen vokaaliääni kirjoitetaan kahdella kirjaimella.","s-au-sa-ges.","s-au-sa-ges."],
+ ["mushrooms","The long [uu] – how is it spelt?","Pitkä [uu] – miten se kirjoitetaan?","mush-r-oo-ms.","mush-r-oo-ms."],
+ ["fried eggs","First word: [ai] is spelt with two vowels. The second word has a double letter.","Ensimmäinen sana: [ai] kirjoitetaan kahdella vokaalilla. Toisessa sanassa on tuplakirjain.","fr-ie-d e-gg-s.","fr-ie-d e-gg-s."],
+ ["rolls",DOUBLE[0],DOUBLE[1],"ro-ll-s.","ro-ll-s."],
+ ["berries","One letter is doubled, and the plural ending changes.","Yksi kirjain on tuplana, ja monikon pääte muuttuu.","be-rr-ies (berry → berries).","be-rr-ies (berry → berries)."],
+ ["waffles",DOUBLE[0],DOUBLE[1],"wa-ff-les.","wa-ff-les."],
+ ["beans","The long [ii] is spelt with two different vowels.","Pitkä [ii] kirjoitetaan kahdella eri vokaalilla.","b-ea-ns.","b-ea-ns."],
+ ["breakfast","The first vowel sound isn't spelt the way it sounds.","Ensimmäistä vokaaliääntä ei kirjoiteta niin kuin se kuulostaa.","br-ea-k-fast: ea says [e].","br-ea-k-fast: ea lausutaan [e]."],
+ ["something","The first vowel isn't spelt the way it sounds, and there's a sound Finnish doesn't have.","Ensimmäistä vokaalia ei kirjoiteta niin kuin se kuulostaa, ja mukana on äänne, jota suomessa ei ole.","some + thing (o says [a]).","some + thing (o lausutaan [a])."],
+ ["starving","The [aa] sound is spelt with a and another letter.","[aa]-äänne kirjoitetaan a:lla ja toisella kirjaimella.","st-ar-ving.","st-ar-ving."],
+ ["anywhere","It's made of two words.","Sana on kahdesta sanasta.","any + where.","any + where."],
+ ["any","The first sound isn't spelt the way it sounds.","Ensimmäistä äännettä ei kirjoiteta niin kuin se kuulostaa.","a-n-y: a says [e].","a-n-y: a lausutaan [e]."],
+ ["a minute","The middle isn't spelt the way it sounds.","Keskiosaa ei kirjoiteta niin kuin se kuulostaa.","Just a mi-nute.","Just a mi-nute."],
+ ["bottle",DOUBLE[0],DOUBLE[1],"bo-tt-le.","bo-tt-le."],
+ ["trolley","One letter is doubled, and the end has two vowels.","Yksi kirjain on tuplana, ja lopussa on kaksi vokaalia.","tro-ll-ey.","tro-ll-ey."],
+ ["connect",DOUBLE[0],DOUBLE[1],"co-nn-ect.","co-nn-ect."],
+ ["meanwhile","It's made of two words. Each has a tricky spot.","Sana on kahdesta sanasta. Kummassakin on hankala kohta.","mean (ea) + while (wh).","mean (ea) + while (wh)."],
+ ["no idea","The second word ends with two vowels.","Toinen sana loppuu kahteen vokaaliin.","no i-de-a.","no i-de-a."],
+ ["cover","The first vowel isn't spelt the way it sounds.","Ensimmäistä vokaalia ei kirjoiteta niin kuin se kuulostaa.","c-o-ver: o says [a].","c-o-ver: o lausutaan [a]."],
+ ["there aren't","Remember the apostrophe.","Muista heittomerkki.","are + n't.","are + n't."],
+ ["there isn't","Remember the apostrophe.","Muista heittomerkki.","is + n't.","is + n't."],
  ["mischievous","The ending is the tricky part: there is no extra i before -ous.","Loppu on hankala: ennen -ous ei ole ylimääräistä i:tä.","mis-chie-vous: ie in the middle, then -vous.","mis-chie-vous: keskellä ie, sitten -vous."],
  ["knife",SILENT[0],SILENT[1],"The k is silent: k-n-i-f-e.","k ei äänny: k-n-i-f-e."],
  ["scissors","It starts with a silent letter, and one letter is doubled.","Alussa on äänetön kirjain ja yksi kirjain on tuplana.","sc + double s: sc-i-ss-ors.","sc + kaksi s:ää: sc-i-ss-ors."],
@@ -761,11 +845,13 @@ function dayBudget(d){
 const BOX_ORDER={1:0,3:1,2:2,4:3,5:4,6:5,7:6};
 function byNeed(a,b){const A=S.items[a.id],B=S.items[b.id]; return (BOX_ORDER[A.box]-BOX_ORDER[B.box])||(A.due-B.due)}
 function oldNeed(a,b){const A=S.items[a.id],B=S.items[b.id], g=x=>x.box<=2?0:x.box===3?1:2; return (g(A)-g(B))||(A.due-B.due)}
+function bySetTurns(list){const g=new Map(); list.forEach(i=>{if(!g.has(i.set)) g.set(i.set,[]); g.get(i.set).push(i)});
+  const out=[], qs=[...g.values()]; for(let k=0;out.length<list.length;k++) qs.forEach(q=>{if(q[k]) out.push(q[k])}); return out}
 function planParts(){
   const d=curDay(), due=dueItems(), sv=i=>S.items[i.id]&&S.items[i.id].box>0;
   const curRev=due.filter(i=>isCur(i)&&sv(i)).sort(byNeed);
   const oldRev=due.filter(i=>!isCur(i)&&sv(i)).sort(oldNeed);
-  const freshImp=patternSorted(due.filter(i=>isCur(i)&&!sv(i)&&isImportant(i)));
+  const freshImp=bySetTurns(patternSorted(due.filter(i=>isCur(i)&&!sv(i)&&isImportant(i))));
   const freshOther=patternSorted(due.filter(i=>!sv(i)&&!(isCur(i)&&isImportant(i))));   // incl. never-practised older words
   const budget=dayBudget(d), done=S.daysDone[d]||0;
   const impLeft=Math.max(0,NEW_IMP_PER_DAY-introducedToday(d,i=>isCur(i)&&isImportant(i)));
@@ -811,11 +897,12 @@ const PATTERNS=[
  {id:"dz",name:"j and g",re:/j|g[ei]/,en:"The [dž] sound is spelt j – or g before e and i. The Finnish j sound is written y in English.",fi:"[dž]-äänne kirjoitetaan j – tai g ennen e:tä ja i:tä. Suomen j-äänne kirjoitetaan englanniksi y.",ex:"jam, orange, yes"},
  {id:"oo",name:"oo, ou and ow",re:/oo|ou|ow/,en:"oo, ou and ow each have their own sounds – remember which one the word uses.",fi:"oo, ou ja ow äännetään eri tavoin – muista, mitä sana käyttää.",ex:"book, house, town"},
  {id:"be",name:"be: am, are, is",set:5,re:/\b(am|are|is)\b/i,en:"be: I am · you are · he/she is · we are · they are. Questions swap the order: Are you? Is he?",fi:"be: I am · you are · he/she is · we are · they are. Kysymyksessä järjestys vaihtuu: Are you? Is he?",ex:"She is. Is she?"},
+ {id:"there",name:"there is / there are",set:17,re:/there/i,en:"There is + one thing, there are + many. In a question, is/are comes first: Is there…? Are there…? The word order is the other way round from Finnish.",fi:"There is + yksi asia, there are + monta. Kysymyksessä is/are tulee ensin: Is there…? Are there…? Sanajärjestys on toisin päin kuin suomessa.",ex:"There is a cat, Are there cats"},
  {id:"have",name:"have and has",set:5,re:/have|has/i,en:"have: only he/she changes – he/she has, doesn't have, Does he/she have?",fi:"have: vain hän-muoto muuttuu – he/she has, doesn't have, Does he/she have?",ex:"He has. He doesn't have."}
 ];
 const PBYID=Object.fromEntries(PATTERNS.map(p=>[p.id,p]));
 function patternOf(it){const e=it.en.toLowerCase();
-  for(const p of PATTERNS){ if(p.set!=null){ if(it.set===p.set&&p.re.test(e)) return p.id; continue } if(it.set!==5&&p.re.test(e)) return p.id; }
+  for(const p of PATTERNS){ if(p.set!=null){ if(it.set===p.set&&p.re.test(e)) return p.id; continue } if(it.set!==5&&it.set!==17&&p.re.test(e)) return p.id; }
   return null}
 function patternSorted(list){ // keep each pattern's words together, biggest groups first, no-pattern words last
   const g={}; list.forEach(i=>{const k=patternOf(i)||"~"; (g[k]=g[k]||[]).push(i)});
@@ -842,6 +929,12 @@ function variants(en){ // expand "he/she" tokens
 const ALT={
  "wanted":["I wanted"],
  "bought":["we bought"],
+ "yogurt":["yoghurt"],
+ "breakfast":["a breakfast"],
+ "no idea":["I have no idea","I've no idea"],
+ "There aren't any forks on the table.":["There are no forks on the table."],
+ "Are there forks on the table?":["Are there any forks on the table?"],
+ "Are there sausages on the menu?":["Are there any sausages on the menu?"],
  "traffic lights":["a traffic light"],
  "everyone":["everybody"],
  "scissors":["a pair of scissors"],
@@ -869,7 +962,7 @@ ALT["forget my books"]=ALT["forget my books"].filter(x=>x!=="forget books");
 ALT["remember my keys"]=ALT["remember my keys"].filter(x=>x!=="remember keys");
 /* Verb items: "to hope" etc. is also accepted, since the Finnish prompt is an infinitive */
 const VERB_SETS=new Set([6,7]);
-const VERBS=new Set(["offer","spend","explore","buy","leave","cost","smell","hold on","unpack","ring","hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
+const VERBS=new Set(["find out","bring","let","clean up","connect","load","offer","spend","explore","buy","leave","cost","smell","hold on","unpack","ring","hope","relax","believe","work","fix","enjoy","bake","take a road trip","be","grow up","cheer","practice","keep","hurt","move","check"]);
 function isVerb(it){return (VERBS.has(it.en)||VERB_SETS.has(it.set)) && !/[.?!]$/.test(it.en)}
 function forms(it){return [it.en,...(ALT[it.en]||[])]}
 function allForms(it){const f=new Set(); forms(it).forEach(x=>variants(x).forEach(v=>{f.add(v); if(isVerb(it)) f.add("to "+v)})); return f}
@@ -895,6 +988,14 @@ const BOOKV=[
  [/^hey$/,/^(hi|hello)$/,{en:"Nearly! That also means hei, but the book uses another word here. What is it?",fi:"Melkein! Sekin tarkoittaa hei, mutta kirjassa on tässä toinen sana. Mikä se on?"}],
  [/^hold on$/,/^(to )?wait$/,{en:"Nearly! wait also means odottaa, but the book uses a two-word expression.",fi:"Melkein! wait on myös odottaa, mutta kirjassa on kahden sanan ilmaus."}],
  [/^cheeky$/,/^rude$/,OTHER],
+ [/^hot chocolate$/,/^((a|the) )?cocoa$/,OTHER],
+ [/^rolls$/,/^((the )?(buns|bread rolls))$/,OTHER],
+ [/^a trolley$/,/^((a|the) )?cart$/,AME],
+ [/^a cover$/,/^((a|the) )?lid$/,OTHER],
+ [/^room$/,/^space$/,OTHER],
+ [/^meanwhile$/,/^in the meantime$/,OTHER],
+ [/^just a minute$/,/^(just a moment|wait a minute|one moment)$/,OTHER],
+ [/^i am starving$/,/^i am (so |very )?hungry$/,{en:"Nearly! That means you're hungry. The book's expression is stronger: näännyn nälkään. What is it?",fi:"Melkein! Tuo tarkoittaa, että olet nälkäinen. Kirjan ilmaus on vahvempi: näännyn nälkään. Mikä se on?"}],
  [/^a zebra crossing$/,/^((a|the) )?(crosswalk|pedestrian crossing)$/,AME],
  [/^a pharmacy$/,/^((a|the) )?(drugstore|chemist'?s?)$/,OTHER],
  [/^a mall$/,/^((a|the) )?shopping (centre|center)$/,OTHER],
@@ -942,6 +1043,8 @@ function check(item,input){
 }
 function grammarTip(exp,inp){
   const R=[
+   [/^(is|are) there\b/,/^there (is|are)\b/,"In a question the word order changes.","Kysymyksessä sanajärjestys vaihtuu.","Is there …? / Are there …? – is or are comes first.","Is there …? / Are there …? – is tai are tulee ensin."],
+   [/^there (is|are)\b/,/^(is|are) there\b/,"This isn't a question – check the word order.","Tämä ei ole kysymys – tarkista sanajärjestys.","There is … / There are … – there comes first.","There is … / There are … – there tulee ensin."],
    [/\bdoes not\b/,/\bdo not\b/,"Who is it about? The he/she form uses a different helping verb.","Kenestä puhutaan? Hän-muodossa apuverbi on eri.","He/she → doesn't.","Hän (he/she) → doesn't."],
    [/\bdo not\b/,/\bdoes not\b/,"Who is it about? Check the helping verb.","Kenestä puhutaan? Tarkista apuverbi.","I / you / we / they → don't.","I / you / we / they → don't."],
    [/^does\b/,/^do\b/,"A he/she question uses a different helping verb.","Hän-kysymyksessä apuverbi on eri.","He/she → Does he/she …?","Hän → Does he/she …?"],
@@ -1307,7 +1410,7 @@ function progress(){
   let h="";
   for(const c of Object.keys(CHAPTERS).map(Number).sort((a,b)=>b-a)){ const ch=CHAPTERS[c], words=ITEMS.filter(i=>inChapter(i,c));
     if(c>CURRENT_CHAPTER){ const imp=words.filter(i=>isImportant(i,c)).length;
-      h+=`<section><h2>${ch.name} (next)</h2><div class="panel"><p class="small muted" style="margin:0">${words.length} words, ${imp} important – waiting. Start it in Settings when you're ready.</p></div></section>`; continue }
+      h+=`<section><h2>${ch.name} (${c===CURRENT_CHAPTER+1?"next":"later"})</h2><div class="panel"><p class="small muted" style="margin:0">${words.length} words, ${imp} important – waiting. Start it in Settings when you're ready.</p></div></section>`; continue }
     const imp=words.filter(i=>isImportant(i,c)), cl=stateCounts(words).learned;
     let rows=imp.length?`<div class="setrow"><div style="display:flex;justify-content:space-between;gap:8px"><b>★ Important words</b><span class="small muted">${stateCounts(imp).learned}/${imp.length}</span></div>${setBarHTML(imp)}</div>`:"";
     for(const n of ch.sets){const its=ITEMS.filter(i=>i.set===n||i.linkSets.has(n));
